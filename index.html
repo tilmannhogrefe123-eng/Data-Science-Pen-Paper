@@ -133,6 +133,20 @@ progress::-moz-progress-bar { background:#476c53; border-radius:10px; }
 .review-status input { margin:0; width:1rem; height:1rem; accent-color:#476c53; cursor:pointer; }
 .review-status:has(input:checked) { color:#23472f; background:#e8f0e8; border-color:#9bb59c; }
 .all-questions .prompt { margin:12px 0; }
+.learn-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(195px,255px); gap:18px; align-items:start; }
+.learn-sidebar { display:grid; gap:12px; }
+.learn-sidebar h2 { font-size:1.28rem; margin:0 0 8px; }
+.learn-stage-list { display:grid; gap:4px; list-style:none; margin:0; padding:0; }
+.learn-stage-list a { display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; padding:6px 8px; border:1px solid transparent; border-radius:6px; text-decoration:none; font-size:.85rem; line-height:1.3; }
+.learn-stage-list a[aria-current],.learn-grid a[aria-current] { background:var(--wash); border-color:#ead5c8; color:#8c311a; }
+.learn-stage-list a:hover,.learn-grid a:hover { border-color:#adbaad; }
+.learn-stage-list small { font-size:.72rem; color:var(--muted); white-space:nowrap; }
+.learn-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.learn-grid a { display:grid; place-items:center; min-height:32px; border:1px solid var(--line); border-radius:5px; font: .78rem/1 var(--mono); text-decoration:none; }
+.learn-grid a[data-understood="true"]:not([aria-current]) { background:#e8f0e8; color:#23472f; border-color:#9bb59c; }
+.learn-note { color:var(--muted); font-size:.86rem; }
+.learn-card .reveal p { white-space:pre-line; }
+.learn-progress { padding-top:0; padding-bottom:0; }
 canvas { display:block; max-width:100%; height:auto; margin:8px 0; background:#fffdfa; border-radius:5px; }
 .tree-list, .tree-list ul { padding-left:20px; }
 @media (max-width:1110px) {
@@ -155,6 +169,7 @@ canvas { display:block; max-width:100%; height:auto; margin:8px 0; background:#f
 }
 @media (max-width:620px) {
   .side-inner,.route { flex-wrap:wrap; }
+  .learn-layout { grid-template-columns:1fr; }
   .practice-layout { grid-template-columns:1fr; }
   .queue { grid-row:1; padding:12px 13px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px 14px; }
   .queue h2 { display:none; }
@@ -177,6 +192,7 @@ canvas { display:block; max-width:100%; height:auto; margin:8px 0; background:#f
       <div class="course"><span class="course-icon" aria-hidden="true"><span></span></span><span class="course-name">Foundations of Data Science</span></div>
       <nav class="route" aria-label="Main menu">
         <a href="#practice"><span class="nav-icon" aria-hidden="true">▤</span> Practice</a>
+        <a href="#learn"><span class="nav-icon" aria-hidden="true">◈</span> Learn</a>
         <a href="#all-questions"><span class="nav-icon" aria-hidden="true">▦</span> All Questions</a>
         <a href="#review"><span class="nav-icon" aria-hidden="true">≡</span> Explanations</a>
       </nav>
@@ -225,6 +241,56 @@ canvas { display:block; max-width:100%; height:auto; margin:8px 0; background:#f
             <progress id="progress" aria-label="Questions completed" value="0" max="1"></progress>
           </div>
           <ol class="queue-list" id="queue-list" aria-label="Exercises"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <section id="learn-view" aria-labelledby="learn-title" hidden>
+      <header class="page-head">
+        <h1 id="learn-title" tabindex="-1">Learn</h1>
+        <p class="lede">Work from core ideas to exam reasoning. Try each question, use the hint if you get stuck, and mark it understood when you can explain the answer yourself.</p>
+      </header>
+      <div class="learn-layout">
+        <article class="question-card learn-card" aria-labelledby="learn-question-title">
+          <div class="question-inner">
+            <div class="question-meta">
+              <span class="question-kind" id="learn-stage"></span>
+              <a id="learn-topic" href="#review"></a>
+            </div>
+            <h2 id="learn-question-title" tabindex="-1"></h2>
+            <p class="prompt" id="learn-prompt"></p>
+            <div class="actions">
+              <button class="btn" id="learn-hint-btn" type="button" aria-expanded="false" aria-controls="learn-hint">Show hint</button>
+              <button class="btn primary" id="learn-solution-btn" type="button" aria-expanded="false" aria-controls="learn-solution">Show solution</button>
+              <button class="btn" id="learn-done-btn" type="button" aria-pressed="false">Mark understood</button>
+            </div>
+            <div class="reveal" id="learn-hint" hidden><h3>Hint</h3><p id="learn-hint-text"></p></div>
+            <div class="reveal" id="learn-solution" hidden><h3>Worked explanation</h3><p id="learn-solution-text"></p></div>
+            <p class="learn-note" id="learn-source"></p>
+          </div>
+          <footer class="card-foot">
+            <button class="btn" id="learn-prev" type="button">Previous</button>
+            <span class="position" id="learn-position" aria-live="polite"></span>
+            <button class="btn" id="learn-next" type="button">Next</button>
+          </footer>
+        </article>
+        <aside class="learn-sidebar" aria-label="Learning stages and progress">
+          <section class="queue">
+            <h2>Stages</h2>
+            <ol class="learn-stage-list" id="learn-stage-list"></ol>
+          </section>
+          <section class="queue">
+            <h2 id="learn-stage-questions">Stage questions</h2>
+            <nav class="learn-grid" id="learn-grid" aria-labelledby="learn-stage-questions"></nav>
+          </section>
+          <section class="queue">
+            <h2>Progress</h2>
+            <div class="progress-wrap learn-progress">
+              <p class="progress-text" id="learn-progress-text" role="status"></p>
+              <progress id="learn-progress" aria-label="Questions understood"></progress>
+              <p class="learn-note" id="learn-save-note" hidden>Progress lasts while this tab stays open.</p>
+            </div>
+          </section>
         </aside>
       </div>
     </section>
@@ -326,6 +392,934 @@ const topics = [
   ]}
 ];
 
+const learningStages = [
+  {
+    "title": "Build the foundations",
+    "questions": [
+      {
+        "id": 1,
+        "group": "reg",
+        "source": "Notebook 3, cells 2–5",
+        "title": "Find the label",
+        "prompt": "A dataset has one row per apartment, with size, floor, and monthly rent. You want to predict rent for a new apartment. Which variable is the label? Why is this supervised learning?",
+        "hint": "Identify the value the model must predict and check whether it was observed in the training rows.",
+        "solution": "Rent is the label. Size and floor are predictors. This is supervised because the training data contain observed rents alongside the predictors."
+      },
+      {
+        "id": 2,
+        "group": "class",
+        "source": "Notebook 4, cells 2–3",
+        "title": "Number or category?",
+        "prompt": "Predict next month's electricity use in kWh. Then predict whether that use will exceed 300 kWh. Which is regression and which is classification?",
+        "hint": "The type of target matters more than the type of input.",
+        "solution": "The first task is regression because the target is a quantity. The second is binary classification because the target is one of two outcomes, above 300 or at most 300."
+      },
+      {
+        "id": 3,
+        "group": "reg",
+        "source": "Notebook 3, cell 5",
+        "title": "The best prediction under squared loss",
+        "prompt": "Several households have the same observed characteristics but different electricity bills. What population quantity should you predict for that profile if you care about expected squared error?",
+        "hint": "Restrict attention to households with that profile before taking an average.",
+        "solution": "Predict the conditional mean, E[Y ∣ X = x]. It is the population average bill among households with that profile. Actual bills can still vary around that average."
+      },
+      {
+        "id": 4,
+        "group": "reg",
+        "source": "Notebook 3, cells 5,10",
+        "title": "Read a squared loss",
+        "prompt": "One prediction misses a target by 2 and another misses by 1, in the opposite direction. Which observation contributes more to MSE, and why?",
+        "hint": "Square each signed error before averaging.",
+        "solution": "The error of size 2 contributes 4 and the error of size 1 contributes 1. Squaring removes the sign and gives disproportionately more weight to larger misses."
+      },
+      {
+        "id": 5,
+        "group": "cv",
+        "source": "Notebook 3, cells 39–43",
+        "title": "Why save unseen data?",
+        "prompt": "A model predicts its training outcomes accurately. Why would you still score it on unseen observations?",
+        "hint": "Ask whether the model has already had access to the outcomes you are scoring.",
+        "solution": "The model was chosen to fit the training outcomes. Its score there can reward fitting noise. Unseen observations estimate how it performs on future cases from the relevant population."
+      },
+      {
+        "id": 6,
+        "group": "data",
+        "source": "Notebook 1, cells 2–6,27–35",
+        "title": "What is imputation?",
+        "prompt": "A customer's observed age is missing, but you know their account balance and repayment outcome. What would it mean to impute age? What would you also lose if you dropped the row?",
+        "hint": "Imputation supplies a replacement for the missing field.",
+        "solution": "Replace the unavailable age with an estimate, such as the median age of the training customers with observed age. Dropping the row would also discard its observed balance and outcome. Record an indicator if the fact that age was missing could be useful."
+      },
+      {
+        "id": 7,
+        "group": "data",
+        "source": "Notebook 1, cells 45–47,63–66",
+        "title": "Turn a date into a feature",
+        "prompt": "Restaurant demand changes on weekends. What feature could you extract from the date for a demand model?",
+        "hint": "Think of a single yes-or-no indicator.",
+        "solution": "Define Weekend = 1 on Saturday and Sunday and 0 otherwise. It makes a recurring pattern available to the model using information known ahead of prediction."
+      },
+      {
+        "id": 8,
+        "group": "viz",
+        "source": "Notebook 2, cells 6,10,45",
+        "title": "Choose a first plot",
+        "prompt": "You want to see whether taller plants tend to weigh more. Which plot would you draw, and what does each mark represent?",
+        "hint": "Both variables are numerical and each plant supplies a pair.",
+        "solution": "Use a scatterplot, with height on one axis and weight on the other. Each point is one plant. The pattern can reveal association, curvature, or isolated cases."
+      },
+      {
+        "id": 9,
+        "group": "reg",
+        "source": "Notebook 3, cells 23–24",
+        "title": "Give a line room to bend",
+        "prompt": "What extra feature lets a least squares model fit a simple U-shaped relationship in one input x?",
+        "hint": "Think of a function that grows when x is large in either direction.",
+        "solution": "Add x² and keep x and the intercept. The fitted function can bend in x, while the unknown coefficients still enter linearly."
+      },
+      {
+        "id": 10,
+        "group": "reg",
+        "source": "Notebook 3, cells 38–48",
+        "title": "Recognize overfitting",
+        "prompt": "An increasingly wiggly curve hits every training point and misses many unseen points. What is happening?",
+        "hint": "Distinguish learning the underlying pattern from following sample-specific fluctuations.",
+        "solution": "The curve is overfitting. Its flexibility makes it able to fit both signal and noise in the training sample, so perfect training fit can coexist with poor prediction."
+      },
+      {
+        "id": 11,
+        "group": "reg",
+        "source": "Notebook 3, cells 48–50",
+        "title": "Bias versus variance",
+        "prompt": "Across many training samples, model A gives nearly the same prediction at x₀, but its average prediction is far from the true conditional mean. What does this tell you about bias and variance at x₀?",
+        "hint": "Use “far from the truth on average” for one quantity and “varies across samples” for the other.",
+        "solution": "Model A has high absolute bias and low variance at x₀. Bias is the difference between its average prediction and the truth. Variance measures variation around that average."
+      },
+      {
+        "id": 12,
+        "group": "shrink",
+        "source": "Notebook 3, cells 51–53,59–60",
+        "title": "Why shrink a coefficient?",
+        "prompt": "What changes when you fit a regression using RSS plus a penalty on the magnitudes of the slopes?",
+        "hint": "A larger slope has to earn its place through a better fit.",
+        "solution": "The fit trades smaller training residuals against smaller coefficients. It accepts a larger slope only when the resulting improvement in fit justifies its penalty. The intercept is usually left unpenalized in the course formulation."
+      },
+      {
+        "id": 13,
+        "group": "class",
+        "source": "Notebook 4, cells 11,19–20",
+        "title": "Probability versus decision",
+        "prompt": "A logistic model reports a probability of 0.7 for late delivery. What extra ingredient turns that probability into a yes-or-no prediction?",
+        "hint": "The same score can lead to different decisions under different rules.",
+        "solution": "Choose a classification threshold. With a rule of predicting late when p > 0.5, the decision is late. A threshold above 0.7 would give the opposite decision."
+      },
+      {
+        "id": 14,
+        "group": "class",
+        "source": "Notebook 4, cells 22–29",
+        "title": "Name the mistake",
+        "prompt": "Treat “late delivery” as positive. A parcel arrives on time but the model predicted late. Which error is this?",
+        "hint": "The model predicted the positive class. Check the true class.",
+        "solution": "It is a false positive. A false negative would be predicting on time for a parcel that arrives late."
+      },
+      {
+        "id": 15,
+        "group": "knn",
+        "source": "Notebook 5, cells 4–13",
+        "title": "Predict from neighbours",
+        "prompt": "In plain language, how does a k-nearest neighbours model use training data to predict the rent of one new apartment?",
+        "hint": "Look for a small set of training apartments similar in their observed features.",
+        "solution": "Measure feature distances to the new apartment, select its k closest training rows, and average their observed rents. This makes the prediction local to the new apartment's profile."
+      },
+      {
+        "id": 16,
+        "group": "tree",
+        "source": "Notebook 5, cells 36–39",
+        "title": "Read one split",
+        "prompt": "A regression tree splits on size ≤ 50. What is a leaf, and what does the simplest two-leaf tree predict in each group?",
+        "hint": "After a split, a branch with no further split is terminal.",
+        "solution": "A leaf is a terminal region. The two groups are size ≤ 50 and size > 50. Each group predicts the mean of its training responses."
+      },
+      {
+        "id": 17,
+        "group": "tree",
+        "source": "Notebook 5, cells 39,64–65",
+        "title": "Why limit tree size?",
+        "prompt": "Why might you stop a tree from splitting until every training row is in its own leaf?",
+        "hint": "Compare a leaf with one row to a leaf with enough similar rows to average.",
+        "solution": "Tiny leaves can fit individual noise and change sharply when the training sample changes. Limiting depth or increasing minimum leaf size can make predictions more stable."
+      },
+      {
+        "id": 18,
+        "group": "forest",
+        "source": "Notebook 5, cells 89–93",
+        "title": "What makes a sample a bootstrap?",
+        "prompt": "You have n training observations. Describe how to draw one bootstrap sample of size n.",
+        "hint": "After you draw a row, ask whether it can be drawn again.",
+        "solution": "Draw n rows with replacement from the original n. Some rows can appear multiple times and some will be absent."
+      },
+      {
+        "id": 19,
+        "group": "forest",
+        "source": "Notebook 5, cells 91,93,101",
+        "title": "Combine several trees",
+        "prompt": "Three regression trees predict 2, 4, and 6 for the same input. What does their equal-weight ensemble predict?",
+        "hint": "Use the same aggregation rule as averaging three forecasts.",
+        "solution": "The prediction is (2 + 4 + 6)/3 = 4. For classification, the course's basic rule combines predicted classes by majority vote instead."
+      },
+      {
+        "id": 20,
+        "group": "forest",
+        "source": "Notebook 5, cells 92–93",
+        "title": "Bagging or random forest?",
+        "prompt": "Both methods grow trees on bootstrap samples. What extra random step defines the course's random forest?",
+        "hint": "The bootstrap samples observations. Think about what the split can choose from.",
+        "solution": "At every split, sample a fresh subset of predictors and search for the best split among those predictors. Standard bagging considers the full predictor set at each split."
+      }
+    ]
+  },
+  {
+    "title": "Apply the rules",
+    "questions": [
+      {
+        "id": 21,
+        "group": "data",
+        "source": "Notebook 1, cells 31–34",
+        "title": "Choose a fill for skewed data",
+        "prompt": "Recorded rents for comparable units are 500, 600, and 1,900. You want a simple fill for a typical missing rent that resists the large observation. Which statistic and value would you use?",
+        "hint": "Use the middle sorted value.",
+        "solution": "Use the median, 600. The mean is 1,000 and is pulled up by the large observation. Median imputation is a robust simple choice for the stated purpose."
+      },
+      {
+        "id": 22,
+        "group": "data",
+        "source": "Notebook 1, cells 34–37",
+        "title": "Fill within a group",
+        "prompt": "Observed delivery fees are 2 and 4 for local orders and 8 and 10 for distant orders. A new distant order has a missing fee. Find its group-mean fill.",
+        "hint": "Use only the observed training fees for the known group.",
+        "solution": "The distant mean is (8 + 10)/2 = 9. A pooled fill would be 6 and would ignore the systematic difference between the groups."
+      },
+      {
+        "id": 23,
+        "group": "data",
+        "source": "Notebook 1, cells 52–53",
+        "title": "Put one value on different scales",
+        "prompt": "Trip time has training mean 20, SD 5, median 18, IQR 4, minimum 10, and maximum 50. For a new trip of 30 minutes, give the value under standardization, robust scaling, and min–max scaling.",
+        "hint": "Use mean and SD for standardization, median and IQR for robust scaling, and minimum and range for min–max scaling.",
+        "solution": "Standardization gives (30 − 20)/5 = 2, two training SDs above the mean. Robust scaling gives (30 − 18)/4 = 3. Min–max scaling gives (30 − 10)/(50 − 10) = 1/2, halfway across the training range."
+      },
+      {
+        "id": 24,
+        "group": "viz",
+        "source": "Notebook 2, cells 61,68–76",
+        "title": "Compare distributions by category",
+        "prompt": "You have hundreds of wages in each of three industries. You want a compact comparison of each industry's median and middle 50%. What plot and what features of it answer the question?",
+        "hint": "Find a plot that displays quartiles on a common axis.",
+        "solution": "Use side-by-side boxplots with a common wage scale. The line inside each box gives the median and the ends of the box are Q1 and Q3, enclosing the middle 50%."
+      },
+      {
+        "id": 25,
+        "group": "reg",
+        "source": "Notebook 3, cells 10,15",
+        "title": "Predict from a fitted line",
+        "prompt": "A fitted model is ŷ = 3 + 2x, with y in euros and x in kilometres. What is the prediction at x = 4? What does the slope mean here?",
+        "hint": "Plug in x, then consider two trips one kilometre apart.",
+        "solution": "At x = 4, the prediction is 11 euros. Each additional kilometre raises the fitted prediction by 2 euros."
+      },
+      {
+        "id": 26,
+        "group": "reg",
+        "source": "Notebook 3, cells 5,10",
+        "title": "From residuals to MSE",
+        "prompt": "For three cases the residuals y − ŷ are −1, 0, and 2. Give RSS and MSE.",
+        "hint": "Sum the squared residuals. Divide by the number of cases only for MSE.",
+        "solution": "The squares are 1, 0, and 4, so RSS = 5 and MSE = 5/3."
+      },
+      {
+        "id": 27,
+        "group": "reg",
+        "source": "Notebook 3, cells 39–42",
+        "title": "Fit relative to the mean",
+        "prompt": "An OLS model with an intercept has training RSS = 4 and TSS = 8. What is its training R²? What is the benchmark model?",
+        "hint": "TSS is the error sum of squares from predicting the training mean.",
+        "solution": "R² = 1 − 4/8 = 1/2. The model reduces squared training error by half compared with the intercept-only predictor."
+      },
+      {
+        "id": 28,
+        "group": "cv",
+        "source": "Notebook 5, cells 26–34",
+        "title": "Assign three jobs to three sets",
+        "prompt": "You compare a quadratic fit and a cubic fit. Which set estimates slopes, which chooses the degree, and which gives the final performance estimate?",
+        "hint": "Name the sets by what you do with their labels.",
+        "solution": "Use training data to estimate slopes, validation data to choose degree, and test data to score the selected procedure once. Any final refit on training plus validation must still leave the test data untouched."
+      },
+      {
+        "id": 29,
+        "group": "cv",
+        "source": "Notebook 3, cells 43–47",
+        "title": "One pass of LOOCV",
+        "prompt": "With 8 observations, how many fits does leave-one-out cross-validation require, and how many training observations are in each fit?",
+        "hint": "Every observation serves as the held-out point once.",
+        "solution": "It requires 8 fits, each trained on 7 observations. Each fit supplies one held-out prediction, so there are 8 held-out losses to average."
+      },
+      {
+        "id": 30,
+        "group": "shrink",
+        "source": "Notebook 3, cells 52–53",
+        "title": "Read two penalty terms",
+        "prompt": "One fitted slope is 2. With λ = 1, how much does that slope contribute to the ridge penalty and to the lasso penalty?",
+        "hint": "One penalty squares the slope. The other takes its absolute value.",
+        "solution": "Ridge contributes 2² = 4. Lasso contributes ∣2∣ = 2. These are penalty contributions, separate from RSS."
+      },
+      {
+        "id": 31,
+        "group": "shrink",
+        "source": "Notebook 3, cells 53,60,77",
+        "title": "Read a coefficient path",
+        "prompt": "As λ rises, a coefficient is first 3, then 1, and finally exactly 0. What feature of lasso is consistent with the last value? What is the effect on the model?",
+        "hint": "A zero slope removes the corresponding feature's linear contribution.",
+        "solution": "Lasso can set slopes exactly to zero, which produces sparsity. Once the slope is zero, the feature contributes nothing through that term."
+      },
+      {
+        "id": 32,
+        "group": "class",
+        "source": "Notebook 4, cell 11",
+        "title": "Translate 75% into odds",
+        "prompt": "An event has probability 3/4. What are its odds in favour of the event?",
+        "hint": "Compare the chance it happens to the chance it does not happen.",
+        "solution": "The odds are (3/4)/(1/4) = 3, or 3 to 1. The log odds are log 3."
+      },
+      {
+        "id": 33,
+        "group": "class",
+        "source": "Notebook 4, cells 19–29",
+        "title": "Raise a cutoff",
+        "prompt": "A case scored 0.6. Show what happens as the positive threshold rises from 0.5 to 0.7. For fixed scores, how can the number of predicted positives change?",
+        "hint": "The new positive set uses a stricter inequality.",
+        "solution": "The case changes from positive to negative. Raising the threshold can only shrink the positive set or leave it unchanged. It cannot add predicted positives."
+      },
+      {
+        "id": 34,
+        "group": "class",
+        "source": "Notebook 4, cells 22–26,30",
+        "title": "Use the right denominator",
+        "prompt": "Among 5 actual positives, the model flags 4. Among 10 actual negatives, it wrongly flags 2. Find TPR and FPR.",
+        "hint": "Calculate each rate inside its own actual class.",
+        "solution": "TPR = 4/5 and FPR = 2/10 = 1/5. The false negative count is 1 and the true negative count is 8."
+      },
+      {
+        "id": 35,
+        "group": "class",
+        "source": "Notebook 4, cells 30–45",
+        "title": "Read a ROC point",
+        "prompt": "A point on a ROC curve is (0.1, 0.8). Read it in words and identify the ideal point.",
+        "hint": "The horizontal axis is the false positive rate.",
+        "solution": "At that threshold 10% of actual negatives are flagged and 80% of actual positives are caught. The ideal point is (0, 1)."
+      },
+      {
+        "id": 36,
+        "group": "knn",
+        "source": "Notebook 5, cells 4,10–13",
+        "title": "Find the nearest point",
+        "prompt": "For query (0, 0), rank training points A = (2, 0), B = (1, 1), C = (0, 3) from nearest to farthest in Euclidean distance.",
+        "hint": "Squared distances give the same ranking as distances.",
+        "solution": "The squared distances are A = 4, B = 2, and C = 9. The order is B, A, C."
+      },
+      {
+        "id": 37,
+        "group": "knn",
+        "source": "Notebook 5, cells 4,13–20",
+        "title": "Average or vote?",
+        "prompt": "Three neighbours have numerical responses 2, 2, and 8. Predict the number using KNN regression. If their classes are Low, Low, and High, predict the class using KNN classification.",
+        "hint": "Keep the three neighbours fixed and change only the aggregation.",
+        "solution": "Regression gives (2 + 2 + 8)/3 = 4. Classification gives Low by majority vote. The neighbourhood's estimated High probability is 1/3."
+      },
+      {
+        "id": 38,
+        "group": "tree",
+        "source": "Notebook 5, cells 36–39",
+        "title": "Follow a path",
+        "prompt": "A tree sends x₁ ≤ 2 left, where x₂ ≤ 4 predicts 5 and x₂ > 4 predicts 9. The root's right leaf predicts 1. Predict at (2, 5).",
+        "hint": "Check the equality at the root before looking at x₂.",
+        "solution": "x₁ = 2 satisfies the left condition. Inside the left branch, 5 > 4, so the fitted prediction is 9."
+      },
+      {
+        "id": 39,
+        "group": "tree",
+        "source": "Notebook 5, cells 37–40",
+        "title": "Read a classification leaf",
+        "prompt": "A leaf contains 1 damaged and 3 undamaged items. Give its estimated probability of damage and its majority-class prediction.",
+        "hint": "Count damage only among the observations in this leaf.",
+        "solution": "The within-leaf damage fraction is 1/4. Majority vote in the leaf predicts undamaged."
+      },
+      {
+        "id": 40,
+        "group": "forest",
+        "source": "Notebook 5, cells 89–93,101",
+        "title": "Track an omitted row",
+        "prompt": "From source rows A, B, C, D, a particular tree trains on A, A, D, B. Which row can that tree predict out of bag?",
+        "hint": "Look for the original row that never appears in the draw.",
+        "solution": "C is out of bag for this tree. A appears twice, and B and D also belong to its training sample."
+      }
+    ]
+  },
+  {
+    "title": "Explain the tradeoffs",
+    "questions": [
+      {
+        "id": 41,
+        "group": "data",
+        "source": "Notebook 1, cells 4–6,67",
+        "title": "Can missingness predict the future?",
+        "prompt": "You predict order returns at checkout. The return-reason field is empty at checkout and is filled only after a return. It looks strongly predictive in historical data. May you use an indicator for whether it is empty?",
+        "hint": "Place yourself at the intended moment of prediction.",
+        "solution": "No. The historical indicator is populated using information from after the outcome and is always empty at checkout. A missingness flag is potentially useful when its value is already known at prediction time."
+      },
+      {
+        "id": 42,
+        "group": "data",
+        "source": "Notebook 1, cells 41–44,68",
+        "title": "Fill a gap in real time",
+        "prompt": "On Tuesday you predict Wednesday demand. Tuesday's price is missing in your data, Monday's price is recorded, and the Wednesday price will arrive later. Name one possible fill and one reason it could perform poorly.",
+        "hint": "Distinguish an available predictor from a future observation.",
+        "solution": "Use the last observed price, Monday's, if a carry-forward rule is appropriate. It can be inaccurate after a real price jump. Wednesday's price would introduce look-ahead if used for Tuesday's forecast."
+      },
+      {
+        "id": 43,
+        "group": "data",
+        "source": "Notebook 1, cells 49,52,64",
+        "title": "Treat a spike deliberately",
+        "prompt": "A monthly series has a large but genuine spike during a crisis. A teammate wants to drop that observation because it is an outlier. What should decide whether to keep or transform it?",
+        "hint": "Ask whether a future prediction is supposed to work during similar crises.",
+        "solution": "Keep the observation when genuine crisis conditions belong to the prediction problem. Consider a scale or transformation that limits its leverage if appropriate. Correct or remove a documented measurement error. A large deviation alone gives little reason to discard a meaningful event."
+      },
+      {
+        "id": 44,
+        "group": "viz",
+        "source": "Notebook 2, cells 29,45,61,76",
+        "title": "Match the chart to the question",
+        "prompt": "You have one year's monthly spending, a single annual total for each region, and 500 individual transaction sizes. Select a chart for each and say what it reveals.",
+        "hint": "Separate change over time, comparison of category totals, and distribution.",
+        "solution": "Use a time-series line plot for the month-to-month path, a bar chart for annual totals across regions, and a histogram for the distribution of transaction sizes. Histogram bin width affects which structure is visible."
+      },
+      {
+        "id": 45,
+        "group": "reg",
+        "source": "Notebook 3, cells 23–24,38–43",
+        "title": "Why adding a term helps in sample",
+        "prompt": "An OLS fit uses 1 and x. You add x² while keeping the same outcomes and observations. Explain what must happen to training RSS and what can happen to held-out RSS.",
+        "hint": "The larger model can set the new coefficient to zero.",
+        "solution": "Training RSS cannot increase because the fitted line is still feasible in the larger model. Held-out RSS can rise or fall because the new term may capture signal or sample noise."
+      },
+      {
+        "id": 46,
+        "group": "reg",
+        "source": "Notebook 3, cells 41–49",
+        "title": "Diagnose a train–test gap",
+        "prompt": "Two models have training MSEs 8 and 1 and test MSEs 9 and 20, respectively, on the same splits. Which model shows stronger signs of overfitting? Which would you prefer on the evidence given?",
+        "hint": "The two rankings disagree. For new data, which ranking matters?",
+        "solution": "The second has stronger signs of overfitting because its very good training fit does not transfer. The first predicts better on the given test sample. A test set used to choose the model would cease to provide a clean final assessment of that choice."
+      },
+      {
+        "id": 47,
+        "group": "reg",
+        "source": "Notebook 3, cells 38–41,48,51",
+        "title": "Many features and few observations",
+        "prompt": "You have 15 observations and 100 candidate features. Why can an unrestricted linear fit interpolate the training data and still generalize poorly? Give one course remedy.",
+        "hint": "Count how many directions the coefficient vector can move relative to how many outcomes it must match.",
+        "solution": "If the design spans the 15-dimensional outcome space, many coefficient vectors may fit every training outcome. Such fits are unstable and can absorb noise. Shrinkage such as ridge or lasso constrains the fit and its strength can be tuned on held-out data."
+      },
+      {
+        "id": 48,
+        "group": "cv",
+        "source": "Notebook 3, cells 42–47,69–79",
+        "title": "Choose a resampling strategy",
+        "prompt": "Your single validation split gives different rankings each time you redraw it. Which resampling method would use every observation for validation while requiring fewer fits than LOOCV? State one cost relative to a single split.",
+        "hint": "Divide the observations into a fixed number of folds and cycle through them.",
+        "solution": "Use k-fold CV with 1 < k < n. Each observation is predicted in its held-out fold once. At a fixed k it needs k fits per candidate instead of one, and the result can still depend on the fold allocation."
+      },
+      {
+        "id": 49,
+        "group": "shrink",
+        "source": "Notebook 3, cells 59–60,69–79",
+        "title": "Choose λ from CV",
+        "prompt": "For λ = 0, 1, and 10, training MSE is 2, 3, and 7, and CV MSE is 6, 4, and 8, respectively. Which choice would you make? Explain what is consistent with the two extremes.",
+        "hint": "Use the out-of-sample scores for choosing the tuning parameter.",
+        "solution": "Choose λ = 1 because CV MSE is lowest. No shrinkage has the best training fit but worse CV error. Very heavy shrinkage discourages signal as well as noise, consistent with its higher CV error here."
+      },
+      {
+        "id": 50,
+        "group": "shrink",
+        "source": "Notebook 3, cells 51–53,77",
+        "title": "Two proxies for one signal",
+        "prompt": "Two standardized predictors are almost duplicates. Compare the qualitative behaviour of ridge and lasso. Why might their predictions still be similar?",
+        "hint": "Think about how each penalty treats splitting a combined effect over two slopes.",
+        "solution": "Ridge tends to share the effect across the two predictors. Lasso may select one and give the other a zero slope. Similar inputs can produce similar fitted values even when the coefficients look different."
+      },
+      {
+        "id": 51,
+        "group": "shrink",
+        "source": "Notebook 3, cell 53",
+        "title": "Read the Elastic Net mixing parameter",
+        "prompt": "In the course formula, the penalty is λ times αΣ∣βⱼ∣ + (1 − α)Σβⱼ². Which methods are α = 0 and α = 1? Why use a value in between?",
+        "hint": "At each endpoint one of the two penalty terms disappears.",
+        "solution": "α = 0 gives ridge and α = 1 gives lasso. An interior α combines the lasso's potential for zero slopes with the ridge component's tendency to share weight among similar predictors."
+      },
+      {
+        "id": 52,
+        "group": "class",
+        "source": "Notebook 4, cells 11,19",
+        "title": "Which fitted probabilities favour the observed labels?",
+        "prompt": "One training customer repays and the other defaults. Model A gives repayment probabilities of 3/4 and 1/4, in that order. Model B gives both 1/2. Which model gives the observed pair of labels higher likelihood if the cases are independent?",
+        "hint": "In each row, use the probability assigned to what actually happened. Multiply those two probabilities.",
+        "solution": "For A, the probability of repayment in row one is 3/4 and the probability of default in row two is also 3/4. Its joint likelihood is 9/16. B gives 1/2 × 1/2 = 1/4. A has higher likelihood. Binary logistic regression chooses coefficients by maximizing this kind of likelihood over all training rows."
+      },
+      {
+        "id": 53,
+        "group": "class",
+        "source": "Notebook 4, cells 45–46,54–66",
+        "title": "What does 95% accuracy hide?",
+        "prompt": "In a dataset with 5 faulty and 95 sound units, a classifier predicts every unit is sound. Give accuracy and sensitivity. Why compare both?",
+        "hint": "The positive class is faulty. Check how many actual faults are caught.",
+        "solution": "Accuracy is 95/100 = 95%. Sensitivity is 0/5 = 0. Most rows are sound, so accuracy can look high even when the classifier fails to detect a single fault."
+      },
+      {
+        "id": 54,
+        "group": "class",
+        "source": "Notebook 4, cells 19–29",
+        "title": "Decide which error costs more",
+        "prompt": "A faulty machine may cause a long outage. Inspecting a healthy machine is cheap. With calibrated probabilities, should the inspection cutoff be above or below one half? What happens to TPR and FPR relative to one half?",
+        "hint": "The expensive error is failing to inspect a faulty machine.",
+        "solution": "Use a lower cutoff, because missing a fault costs more than making an unnecessary inspection. On fixed scores, lowering the cutoff makes both TPR and FPR weakly increase."
+      },
+      {
+        "id": 55,
+        "group": "class",
+        "source": "Notebook 4, cells 30–45",
+        "title": "Rank cases without a cutoff",
+        "prompt": "Two actual positives score 0.8 and 0.6. Two actual negatives score 0.7 and 0.2. What is AUC from the pairwise interpretation?",
+        "hint": "There are four positive–negative pairs. Count how many times the positive scores higher.",
+        "solution": "The 0.8 positive beats both negatives. The 0.6 positive beats 0.2 only. That gives AUC = 3/4 with no tied scores."
+      },
+      {
+        "id": 56,
+        "group": "knn",
+        "source": "Notebook 1, cells 52–53 · Notebook 5, cells 4–13",
+        "title": "Recognize an accidental distance weight",
+        "prompt": "KNN uses income in euros and number of rooms. A teammate converts income to thousands of euros and sees different neighbours. Explain why changing units can change the model and how standardization addresses it.",
+        "hint": "Euclidean distance adds squared differences across features.",
+        "solution": "Changing just one feature's units rescales its contribution to distance relative to other features. Standardizing with training means and SDs makes differences comparable in standard-deviation units."
+      },
+      {
+        "id": 57,
+        "group": "knn",
+        "source": "Notebook 5, cells 4,20–34",
+        "title": "What changes with k?",
+        "prompt": "Compare a 1-neighbour classifier with a 15-neighbour classifier near a genuine sharp class boundary. Why can each make mistakes?",
+        "hint": "A larger neighbourhood averages more labels but spans more of the feature space.",
+        "solution": "A 1-neighbour rule can follow a sharp boundary but is sensitive to a single noisy label. A 15-neighbour rule is more stable, but near the boundary it may pool labels from both sides and smooth away a real local distinction."
+      },
+      {
+        "id": 58,
+        "group": "tree",
+        "source": "Notebook 5, cells 37–39",
+        "title": "Score two regression splits",
+        "prompt": "Four ordered rows have y values 0, 2, 4, 6. Candidate A splits after the first row and candidate B after the second. Which split has lower within-leaf RSS?",
+        "hint": "Within each child, predict its own mean and add up squared deviations.",
+        "solution": "A predicts 0 in the first child and 4 for [2, 4, 6], for total RSS 8. B predicts 1 for [0, 2] and 5 for [4, 6], for total RSS 4. Choose B."
+      },
+      {
+        "id": 59,
+        "group": "tree",
+        "source": "Notebook 5, cells 39,64–75",
+        "title": "Pick a tree size",
+        "prompt": "A 3-leaf tree and a 12-leaf tree have CV error 12% and 17%, respectively. The 12-leaf tree has better training accuracy. Which size do you choose and why?",
+        "hint": "The tuning decision should use held-out predictions.",
+        "solution": "Choose 3 leaves on these CV results. The 12-leaf tree fits the training examples better but predicts held-out cases worse here. Pruning or limiting splits can reduce this overfitting."
+      },
+      {
+        "id": 60,
+        "group": "forest",
+        "source": "Notebook 5, cells 89–93,123",
+        "title": "A predictor dominates the root",
+        "prompt": "A single powerful predictor wins the root split in almost every bagged tree. How can feature subsampling help, and what happens if every split can use all p predictors?",
+        "hint": "Count when the dominant predictor is absent from the candidate set.",
+        "solution": "Some random-forest nodes will have to split on other predictors. This can produce less correlated trees, making averaging more useful. With m = p and identical remaining settings, the algorithm reduces to bagging."
+      }
+    ]
+  },
+  {
+    "title": "Solve it on paper",
+    "questions": [
+      {
+        "id": 61,
+        "group": "data",
+        "source": "Notebook 1, cells 31–35",
+        "title": "Why mean filling compresses variation",
+        "prompt": "Observed values are 1 and 5. Impute one missing value with the observed mean. Compare the sample mean and sample variance before and after, using denominator n − 1.",
+        "hint": "The new squared deviation is zero, but the denominator changes.",
+        "solution": "The mean is 3 both before and after. The squared deviations sum to (1 − 3)² + (5 − 3)² = 8. The sample variance falls from 8/(2 − 1) = 8 to 8/(3 − 1) = 4."
+      },
+      {
+        "id": 62,
+        "group": "data",
+        "source": "Notebook 1, cells 31–37,52 · Notebook 3, cell 43",
+        "title": "Place preprocessing inside CV",
+        "prompt": "You are comparing KNN with different k. The training procedure fills missing values with medians and then standardizes. Explain the exact sequence for one CV fold, including how to handle the held-out inputs.",
+        "hint": "For that fold, the held-out rows must behave like future data.",
+        "solution": "Using only the fold's training rows, estimate the fill medians, fill the training data, and estimate its means and SDs. Apply those same medians and scales to the held-out inputs, then predict and score. Repeat the whole fitting process in each fold."
+      },
+      {
+        "id": 63,
+        "group": "reg",
+        "source": "Notebook 1, cell 66 · Notebook 3, cells 23–24",
+        "title": "Interpret an interaction",
+        "prompt": "A prediction rule is ŷ = 2 + x + 3D + 2xD, where D is 1 for an evening trip and 0 for a daytime trip. Give the slope in x for each type and the evening–day difference at x = 2.",
+        "hint": "Write the fitted rule twice, once for each value of D.",
+        "solution": "For D = 0, ŷ = 2 + x, so the slope is 1. For D = 1, ŷ = 5 + 3x, so it is 3. At x = 2 the predictions are 4 and 11, for a difference of 7."
+      },
+      {
+        "id": 64,
+        "group": "viz",
+        "source": "Notebook 2, cells 4–6,45,81",
+        "title": "Make a grid reveal a pattern",
+        "prompt": "You have an average demand value for each combination of weekday and hour. You want to locate recurring busy periods without reading 168 numbers. How would you encode these data, and what would one cell mean?",
+        "hint": "Give the two discrete coordinates one axis each, then encode the number with colour.",
+        "solution": "Use a heatmap with days along one axis and hours along the other. Each cell's colour represents mean demand at that weekday and hour. Use a consistent ordered colour scale and label the units."
+      },
+      {
+        "id": 65,
+        "group": "reg",
+        "source": "Notebook 3, cells 42,48",
+        "title": "Separate prediction error from noise",
+        "prompt": "At x₀ the true conditional mean is 4. Across four equally likely training samples, a procedure predicts 3, 3, 5, and 5 there. A new outcome's conditional noise variance is 2. Compute squared bias, variance of the fitted prediction, and expected test MSE.",
+        "hint": "Average the fitted predictions first. Use equal probability weights for the four possibilities.",
+        "solution": "The average prediction is 4, so squared bias is 0. All four predictions have squared deviation 1 from 4, so prediction variance is 1. Expected test MSE is 0 + 1 + 2 = 3."
+      },
+      {
+        "id": 66,
+        "group": "reg",
+        "source": "Notebook 3, cells 42,48–50,60",
+        "title": "Which term pays for the bias?",
+        "prompt": "At the same x₀, procedure A has squared bias 1, variance 4, and irreducible noise 2. Procedure B has squared bias 2, variance 1, and the same noise. Which one predicts better in expected squared error and why?",
+        "hint": "Add the three terms. Identify which changes across procedures.",
+        "solution": "A has expected MSE 7 and B has 5. B raises squared bias by 1 but lowers variance by 3. Noise is an outcome property and stays fixed."
+      },
+      {
+        "id": 67,
+        "group": "cv",
+        "source": "Notebook 3, cells 43–47,69–79",
+        "title": "Pool unequal fold losses",
+        "prompt": "Two validation folds contain 2 and 4 rows. Their fold MSEs are 1 and 4, respectively. What is MSE across all six held-out observations?",
+        "hint": "Recover each fold's sum of squared errors before combining.",
+        "solution": "The two sums are 2 × 1 = 2 and 4 × 4 = 16. The pooled MSE is (2 + 16)/6 = 3. Averaging the two fold means equally would weight an observation in the smaller fold more heavily."
+      },
+      {
+        "id": 68,
+        "group": "shrink",
+        "source": "Notebook 3, cells 52,54–55,60",
+        "title": "Relax a constraint or raise a penalty?",
+        "prompt": "One student increases the lasso coefficient budget s in Σ∣βⱼ∣ ≤ s. Another increases λ in RSS + λΣ∣βⱼ∣. Predict the direction of training RSS for each change and explain why.",
+        "hint": "A larger feasible set gives the optimizer more options. A larger penalty makes big slopes expensive.",
+        "solution": "Increasing s expands the feasible set, so training RSS cannot rise. Increasing λ makes the regularizer more important. At the optimum its penalty is weakly lower and training RSS is weakly higher. Neither direction fixes the direction of test RSS."
+      },
+      {
+        "id": 69,
+        "group": "shrink",
+        "source": "Notebook 3, cells 52–56,78",
+        "title": "Soft-threshold two slopes",
+        "prompt": "A centered orthonormal design has OLS slopes 3 and −1. Under the stated objective RSS + 2Σ∣βⱼ∣, find the lasso slopes and compare with ridge using RSS + 2Σβⱼ².",
+        "hint": "Under this unscaled RSS, the lasso threshold is 2/2 and ridge divides each OLS slope by 1 + 2.",
+        "solution": "Lasso reduces the two magnitudes by 1 and floors at zero, giving 2 and 0. Ridge gives 1 and −1/3. The different penalties produce continuous shrinkage versus a potential exact zero."
+      },
+      {
+        "id": 70,
+        "group": "shrink",
+        "source": "Notebook 3, cells 52–55",
+        "title": "Split a shared coefficient",
+        "prompt": "Two predictor columns are identical. Compare slopes (4, 0) and (2, 2) under the ridge and lasso penalties. What happens to the fitted values and RSS?",
+        "hint": "Both pairs have the same sum. Compare sums of squares with sums of absolute values.",
+        "solution": "The fitted contribution is 4 times the shared predictor in either case, so RSS is identical. Ridge penalizes (4, 0) by 16λ and (2, 2) by 8λ, preferring the equal split. Lasso penalizes both by 4λ, so the objective ties for these two pairs."
+      },
+      {
+        "id": 71,
+        "group": "class",
+        "source": "Notebook 4, cell 11",
+        "title": "Read a logit coefficient in its own units",
+        "prompt": "Two people differ only by one extra unit of x for the second person. The coefficient on x is log 2. How do their odds compare? Can you give the difference in probabilities without knowing either baseline score?",
+        "hint": "Subtract log odds and then exponentiate. The inverse-logit is curved.",
+        "solution": "The second person's odds are twice the first person's odds, because e raised to log 2 equals 2. The difference in probabilities depends on the starting probability. There is no universal additive change in probability."
+      },
+      {
+        "id": 72,
+        "group": "class",
+        "source": "Notebook 4, cells 19–29",
+        "title": "Derive a cost-sensitive cutoff",
+        "prompt": "Flagging a good product costs 1 and missing a defective product costs 3. Correct actions cost 0. Show both expected costs given predicted defect probability p. Compute the cutoff and decide for p = 1/3.",
+        "hint": "Flag when the expected cost of a false alarm is below the expected cost of a missed defect.",
+        "solution": "Expected cost of flagging is 1 − p. Expected cost of passing is 3p. Flag if 1 − p < 3p, equivalently p > 1/4. At p = 1/3, flag."
+      },
+      {
+        "id": 73,
+        "group": "class",
+        "source": "Notebook 4, cells 22–30",
+        "title": "Construct two ROC points",
+        "prompt": "Actual positives score 0.9 and 0.4. Actual negatives score 0.6 and 0.2. Find the ROC points for thresholds 0.7 and 0.3, predicting positive when the score is above the threshold.",
+        "hint": "For each threshold, count positives caught and negatives wrongly caught separately.",
+        "solution": "At 0.7, one positive and zero negatives are flagged, so (FPR, TPR) = (0, 1/2). At 0.3, both positives and one negative are flagged, giving (1/2, 1). Lowering the cutoff trades more detection for more false alarms here."
+      },
+      {
+        "id": 74,
+        "group": "class",
+        "source": "Notebook 4, cells 87–89",
+        "title": "Recover three probabilities from reference odds",
+        "prompt": "For categories A, B, and C, a multiclass logit predicts odds of B versus A equal to 2 and C versus A equal to 1. Find the three probabilities.",
+        "hint": "If A gets one unit of relative weight, B gets two and C gets one. Normalize the weights.",
+        "solution": "The probabilities must sum to one. Their ratio is A:B:C = 1:2:1, so P(A) = 1/4, P(B) = 1/2, and P(C) = 1/4. A is the reference category."
+      },
+      {
+        "id": 75,
+        "group": "knn",
+        "source": "Notebook 5, cell 4",
+        "title": "How fast do neighbours disappear?",
+        "prompt": "Suppose observations are spread uniformly and independently over three features on [0, 1]. A local box covers half the range in every dimension. What fraction of rows is expected in the box with one feature and with three? What does this mean for KNN?",
+        "hint": "The box probability is the product of covered fractions along its axes.",
+        "solution": "With one feature it is 1/2. With three it is (1/2)³ = 1/8. At fixed sample size there are fewer truly local observations as dimensions grow. Collecting k neighbours can require looking farther from the query."
+      },
+      {
+        "id": 76,
+        "group": "knn",
+        "source": "Notebook 5, cells 4–20 · Notebook 3, cells 41–43",
+        "title": "Does 1-NN deserve a perfect score?",
+        "prompt": "A 1-NN classifier is evaluated on the very rows it uses as neighbours. Distinct feature vectors give zero training error. Explain the mechanism and how to avoid this self-match in evaluation.",
+        "hint": "The distance from a training row to itself is zero.",
+        "solution": "Each distinct row is its own nearest neighbour so the classifier repeats its own label. Evaluate on held-out observations that cannot match themselves, such as a separate test set or a CV fold left out before fitting."
+      },
+      {
+        "id": 77,
+        "group": "tree",
+        "source": "Notebook 5, cells 36–39",
+        "title": "Turn rules into a drawing",
+        "prompt": "Use x₁ horizontally and x₂ vertically. The root splits at x₁ = 0. On the left, split at x₂ = 1, with predictions 2 below or at the split and 4 above. On the right, predict 8. Sketch the regions and write the conditions for the region predicting 4.",
+        "hint": "Draw the second line only inside the branch it splits.",
+        "solution": "Draw a vertical line at x₁ = 0 across the diagram. Draw a horizontal segment at x₂ = 1 only in the left half. The leaf predicting 4 is x₁ ≤ 0 and x₂ > 1. The two other regions predict 2 and 8."
+      },
+      {
+        "id": 78,
+        "group": "tree",
+        "source": "Notebook 5, cells 39,76–80",
+        "title": "Compare weighted node errors",
+        "prompt": "A split in a classification tree makes a 2-row child with 2 positives and a 6-row child with 2 positives and 4 negatives. Each child predicts its majority class. What is the training error from this split? Why would averaging the two child error rates equally give the wrong total?",
+        "hint": "Count individual errors across the children before dividing by all 8 rows.",
+        "solution": "The first child makes zero errors. The second predicts negative and misses 2 positives. Total error is 2/8 = 1/4. The child rates apply to different numbers of rows, so a simple average of the two rates would underweight the larger child."
+      },
+      {
+        "id": 79,
+        "group": "forest",
+        "source": "Notebook 5, cells 93,102–108",
+        "title": "Make one OOB prediction",
+        "prompt": "Four trees predict for training row R. Trees 1 and 4 included R in their bootstrap samples and predict 8 and 10. Trees 2 and 3 excluded R and predict 4 and 6. The observed response is 7. What are R's OOB prediction and squared error?",
+        "hint": "Only the trees that trained without R can predict it out of bag.",
+        "solution": "Average 4 and 6 to get an OOB prediction of 5. The squared error is (7 − 5)² = 4. Trees 1 and 4 are left out of R's OOB score."
+      },
+      {
+        "id": 80,
+        "group": "forest",
+        "source": "Notebook 5, cells 91–93,123",
+        "title": "Where averaging stops helping",
+        "prompt": "Assume every tree has variance 4 and each pair's correlation is 1/2. What is the variance of the average of two trees? What limit remains as the number of trees grows?",
+        "hint": "Use σ²[ρ + (1 − ρ)/M] and let M grow.",
+        "solution": "With M = 2 the variance is 4 × (1/2 + 1/4) = 3. As M grows, the remaining variance is 4 × 1/2 = 2. Correlated variation persists after averaging."
+      }
+    ]
+  },
+  {
+    "title": "Combine ideas",
+    "questions": [
+      {
+        "id": 81,
+        "group": "data",
+        "source": "Notebook 1, cells 6,31–37,41–44,67–68 · Notebook 5, cell 26",
+        "title": "Audit a release calendar",
+        "prompt": "A housing-price forecast is made at month-end. That month's income statistic becomes available the following month. After downloading revised data you find complete historical incomes. Design a training feature and explain how to handle gaps.",
+        "hint": "Reconstruct what the forecaster could actually have seen at each historical prediction date.",
+        "solution": "For each forecast origin, use the latest income release actually available at that date. Base training inputs on the same release timing, and on historical vintages if revisions matter and those data are available. For any remaining gaps, a carry-forward rule or a missingness indicator must also be constructed with information available at that origin."
+      },
+      {
+        "id": 82,
+        "group": "data",
+        "source": "Notebook 1, cells 47–52,57,63–66 · Notebook 3, cells 23–24",
+        "title": "Design features before adding a model",
+        "prompt": "You predict restaurant orders using table code F2-14, a date, and a positive price. Suggest a feature for floor, one for weekly seasonality, and one that lets a linear model estimate a different price slope on weekends. Which facts must be known when predicting?",
+        "hint": "Separate extraction, a calendar indicator, and a product term.",
+        "solution": "Extract floor 2 from the code, construct Weekend from the date, and include price × Weekend alongside price and Weekend. All three inputs must be known at the forecast origin. The interaction gives distinct fitted price slopes on weekdays and weekends."
+      },
+      {
+        "id": 83,
+        "group": "viz",
+        "source": "Notebook 2, cells 4–6,10,68–76 · Notebook 4, cells 19–30",
+        "title": "Choose plots for two distinct checks",
+        "prompt": "A classifier predicts failed inspections. You want to see whether its scores separate actual positives from negatives and how changing the decision cutoff affects outcomes. Which display answers each question? What can overlap hide in a boxplot?",
+        "hint": "One display works with score distributions. The other summarizes decisions across cutoffs.",
+        "solution": "Plot side-by-side score distributions by actual class, using boxplots for summary or violins to see shape and overlap. Quartiles can hide tails or multiple modes. Draw a ROC curve to display the TPR–FPR tradeoff over thresholds."
+      },
+      {
+        "id": 84,
+        "group": "reg",
+        "source": "Notebook 3, cells 5,23–24 · Notebook 5, cells 3–4,36–39",
+        "title": "Same target, different approximations",
+        "prompt": "A quadratic regression, KNN regression, and a regression tree all use squared loss to predict demand. What population target do they try to learn? Describe how each approximates it and give one reason their predictions can differ at a boundary.",
+        "hint": "Keep the target fixed and compare how each estimator pools observations.",
+        "solution": "All aim to approximate E[Y ∣ X = x]. A quadratic uses one global fitted expression. KNN averages a neighbourhood that depends on the query. A tree averages observations in a learned leaf. A tree may jump across a split, while KNN changes when neighbours change and a quadratic remains smooth."
+      },
+      {
+        "id": 85,
+        "group": "reg",
+        "source": "Notebook 3, cells 38–49",
+        "title": "Explain a turning point in test error",
+        "prompt": "You fit degrees 1, 2, and 3 to a curved signal with noisy labels. Moving to degree 2 lowers squared bias by 3 and raises variance by 1. Moving to degree 3 lowers squared bias by 1 and raises variance by 3. Which degree has the lowest expected test MSE? Draw the resulting three-point test curve and contrast it with training MSE.",
+        "hint": "Noise stays fixed. Track changes in squared bias plus variance from one model to the next.",
+        "solution": "Expected test MSE falls by 2 from degree 1 to degree 2 and rises by 2 from degree 2 to degree 3. Draw a low middle point with the two outer points at the same height. Training MSE cannot rise because each model contains the previous one. Irreducible noise is constant in this comparison."
+      },
+      {
+        "id": 86,
+        "group": "reg",
+        "source": "Notebook 3, cells 42,48–51",
+        "title": "Explain when data can change the winner",
+        "prompt": "On a small noisy sample, a simple curve beats a very flexible one in validation. On a much larger sample from the same strongly nonlinear process the ranking reverses. Explain both results in terms of bias and variance.",
+        "hint": "Ask which model had the strongest variance problem when data were scarce.",
+        "solution": "The flexible fit can have lower approximation bias but high sampling variance with little noisy data. More data can stabilize it enough for its lower bias to matter. A simple misspecified curve can retain substantial bias even when its estimated slopes become stable."
+      },
+      {
+        "id": 87,
+        "group": "cv",
+        "source": "Notebook 1, cells 41,68 · Notebook 3, cells 42–47 · Notebook 5, cell 26",
+        "title": "Backtest a forecast honestly",
+        "prompt": "You have observations from January through December. One proposal shuffles months before splitting. Another trains through June, validates on July through September, and tests on October through December. What would you use for a real forecasting exercise, and why?",
+        "hint": "A simulated forecast must never train on dates after the forecast date.",
+        "solution": "Use the chronological split, or multiple chronological validation windows. Make each validation prediction using only past information, tune on validation results, and evaluate the selected procedure on the final months. A shuffled split can let future outcomes influence training for earlier validation months."
+      },
+      {
+        "id": 88,
+        "group": "cv",
+        "source": "Notebook 1, cells 31–37,52 · Notebook 3, cells 43,69–79 · Notebook 5, cell 26",
+        "title": "Repair a promising score",
+        "prompt": "A team standardizes all observations, performs k-fold CV to pick λ, then reports the smallest CV MSE as the final performance estimate. Identify both evaluation problems and design a clean procedure.",
+        "hint": "Separate information used to fit transformations from information used to report final accuracy.",
+        "solution": "Set aside an untouched test set first. Within each CV fold, fit preprocessing and the candidate model on that fold's training rows and score its held-out rows. Choose λ by CV, refit preprocessing and the selected model on the development sample, and evaluate once on the test set. The minimum CV score has already been used for selection."
+      },
+      {
+        "id": 89,
+        "group": "shrink",
+        "source": "Notebook 3, cells 51–60",
+        "title": "When changing units changes selection",
+        "prompt": "Spend is measured in euros. You replace it with spend in thousands of euros before fitting an unstandardized penalized regression. To keep the same fitted contribution, what happens to the slope and its lasso penalty? How can you remove this units effect?",
+        "hint": "The new input is one thousandth of the old input. Hold slope times input constant.",
+        "solution": "The new slope must be 1,000 times larger, so its lasso penalty contribution at fixed λ is 1,000 times larger for the same fitted contribution. Standardize each predictor using training statistics so a change of positive units does not change its standardized values."
+      },
+      {
+        "id": 90,
+        "group": "shrink",
+        "source": "Notebook 3, cells 53,77–79 · Notebook 4, cell 85",
+        "title": "Interpret a selected predictor carefully",
+        "prompt": "A lasso classifier keeps one of two similar quality measures and assigns zero to the other. A teammate says the retained measure causes defects and the discarded one carries no useful information. What follows from the fitted model?",
+        "hint": "A penalized prediction objective can choose representatives among correlated inputs.",
+        "solution": "The retained measure contributes to the selected predictive fit at this λ. Correlation and shrinkage can make one measure substitute for another. A zero coefficient does not prove the feature is useless, and a nonzero one does not establish causality."
+      },
+      {
+        "id": 91,
+        "group": "class",
+        "source": "Notebook 4, cells 46–66,67–76",
+        "title": "Convert a balanced-sample score back",
+        "prompt": "A manufacturer oversamples faulty units until positives are half the training sample, while only one in ten production units is faulty. At a profile where the balanced-sample model predicts p = 0.5, what production probability follows under the lecture's reweighting logic? Assume sampling depends only on class and scores are calibrated in the sampled data.",
+        "hint": "At p = 0.5 the profile has equal likelihood under the two classes in the balanced sample.",
+        "solution": "The profile gives no evidence favouring either class beyond its base rate. Production odds are 1:9, so the adjusted probability is 1/10. Use production-calibrated probabilities for a cutoff stated in production probability units."
+      },
+      {
+        "id": 92,
+        "group": "class",
+        "source": "Notebook 4, cells 19–30,70–76",
+        "title": "Same AUC, different decision",
+        "prompt": "Two score systems use p and p² for the same cases, with p between zero and one. Compare their AUCs. A case with p = 0.7 receives which decisions if both systems use a cutoff of 0.5?",
+        "hint": "AUC uses ranking. A fixed numerical threshold uses the score scale.",
+        "solution": "Squaring is strictly increasing on this range, so the ranking, ties, and AUC are unchanged. The p system flags the case at 0.7, while the p² system gives 0.49 and does not flag it. To recover the same decisions, square the threshold as well."
+      },
+      {
+        "id": 93,
+        "group": "class",
+        "source": "Notebook 4, cells 22–30,45",
+        "title": "Compare cutoffs by actual cost",
+        "prompt": "On the same validation cases, a low threshold yields 2 false negatives and 8 false positives. A high threshold yields 4 false negatives and 2 false positives. Each false negative costs 4 and each false positive costs 1. Which threshold has lower cost? Which makes fewer total mistakes?",
+        "hint": "Compare weighted error and then unweighted error separately.",
+        "solution": "Low costs 2 × 4 + 8 = 16. High costs 4 × 4 + 2 = 18, so low is preferred for the stated costs. High makes 6 errors versus 10 at low. The best accuracy and lowest cost can select different thresholds."
+      },
+      {
+        "id": 94,
+        "group": "knn",
+        "source": "Notebook 4, cells 11,19 · Notebook 5, cells 3–4,26–34",
+        "title": "Choose how to get a curved class boundary",
+        "prompt": "With two raw features, a logistic regression at threshold 0.5 misses a circular region of positives. Give one way to expand the logit and one way to use KNN. State what needs tuning or checking.",
+        "hint": "The raw logistic score crosses zero on a line. A curved feature can change that, or a local rule can avoid a single global boundary.",
+        "solution": "Add relevant quadratic features to the logit so the score can cross zero along a curve. Alternatively, standardize features and let KNN predict by local votes. Compare held-out performance and tune k on validation data. Flexible fits can capture noise as well as curvature."
+      },
+      {
+        "id": 95,
+        "group": "knn",
+        "source": "Notebook 1, cells 52–53 · Notebook 5, cells 4,10–13,26",
+        "title": "Catch a reversal in nearest neighbours",
+        "prompt": "At query (0, 0), two training points are A = (4, 0) and B = (0, 2). On raw features, which is nearer? The training SDs of the features are 4 and 1. Which is nearer after training-based standardization, and why do the means not enter this comparison?",
+        "hint": "For a distance, the same training mean is subtracted from both points in each coordinate.",
+        "solution": "Raw distances are 4 and 2, so B is nearer. After scaling, the distances are 4/4 = 1 for A and 2/1 = 2 for B, so A is nearer. Within each coordinate, subtracting the same mean from both points leaves their difference unchanged."
+      },
+      {
+        "id": 96,
+        "group": "tree",
+        "source": "Notebook 5, cells 39,49,63–75",
+        "title": "Tune for the right objective",
+        "prompt": "On the same validation set, two trees have AUCs 0.82 and 0.76 and accuracies 74% and 80% at cutoff 0.5, respectively. You need to rank cases for a limited inspection queue. Which tree do these metric choices favour, and how would you check performance for the actual queue?",
+        "hint": "A fixed cutoff evaluates one decision rule. A queue uses the order of the scores.",
+        "solution": "Tree 1 has better overall ranking by AUC. Tree 2 has better accuracy at 0.5. If the queue takes only the highest scores, also check how many actual positives are found among the allowed number of inspections on held-out data. Overall AUC does not isolate that part of the ranking."
+      },
+      {
+        "id": 97,
+        "group": "tree",
+        "source": "Notebook 5, cells 76–88",
+        "title": "Explain unstable importance",
+        "prompt": "Two highly correlated features alternate as the first split across samples. In each single tree, whichever is used first has high split importance. Explain the instability and what a high importance measures.",
+        "hint": "Ask whether one feature can substitute for the other and what gets credited for a split.",
+        "solution": "A small sample change can make one of two similar cutoffs look slightly better at the root. Split importance credits the variable used for reducing the fitting criterion. Substitution can move that credit between variables even when predictions are similar. The importance measures predictive use within the tree and does not prove causal influence."
+      },
+      {
+        "id": 98,
+        "group": "forest",
+        "source": "Notebook 5, cells 92–93,108–123",
+        "title": "How small should the split shortlist be?",
+        "prompt": "Only one of six features has a strong signal. If the forest samples one feature uniformly for each split, how often is the strong feature available? Compare with considering all six and explain why you would tune m.",
+        "hint": "The small shortlist decorrelates trees but may hide the only strong predictor.",
+        "solution": "With m = 1, the strong feature is available with probability 1/6. With all six it is always available, but different trees can split similarly. Choose m using validation or OOB results to balance strong individual splits against useful diversity."
+      },
+      {
+        "id": 99,
+        "group": "forest",
+        "source": "Notebook 5, cells 89–93,103–123",
+        "title": "Choose an ensemble when interpretation matters",
+        "prompt": "A single tree, bagging, and a random forest have validation MSEs of 12, 9, and 8, respectively. One team only needs the strongest predictor on this evidence. Another must explain each prediction with one short path. What would you choose for each? Explain a possible reason for the gap between ensemble scores.",
+        "hint": "Lower MSE and a single rule path are different objectives.",
+        "solution": "Choose the random forest for the first team on the stated evidence and the single tree for the second. Bagging averages trees to lower variance. A random forest can reduce correlation between trees by sampling features at each split, which can make averaging more effective. The scores do not guarantee the same ranking in another sample."
+      },
+      {
+        "id": 100,
+        "group": "forest",
+        "source": "Notebook 1, cells 31–37,52,67 · Notebook 4, cells 22–30,45–46 · Notebook 5, cells 26,64–65,89–123",
+        "title": "Design a full comparison",
+        "prompt": "A factory must detect rare defects. Sensor gaps are known when each unit is inspected. The factory can inspect only a small share of units. Design a fair comparison of logistic regression, KNN, and a random forest. Cover preprocessing, tuning, your decision rule, and final evaluation.",
+        "hint": "Work in order from available inputs to fitted pipeline, model choice, threshold choice, and test.",
+        "solution": "Hold out a final test set. Within development splits, fit fills on training data, keep useful indicators only if known at scoring time, and estimate scaling for KNN and any penalized logit inside the training fold. Tune k, any logit penalty, and the forest's feature shortlist on held-out development predictions. Compare score ranking and defect detection under the same inspection capacity. Fix the selected procedure and cutoff or ranking rule, then evaluate once on the untouched test set, reporting detection and false alarms as well as overall error."
+      }
+    ]
+  }
+];
+
 const exercises = [
   {id:"curves", title:"Sketch the bias–variance curves", group:"reg", ref:"2.3 · p. 53", mode:"Sketch", prompt:`<p>Draw the usual trajectories of squared bias, variance, training error, test error and irreducible error against model flexibility. Explain the shape of each curve.</p>`, hint:"Start with the three contributions to expected test MSE. Then use the nesting argument for training error.", answer:`<canvas data-bias-chart width="650" height="275" role="img" aria-label="Schematic. Squared bias and training error fall, variance rises, test error is U-shaped, and irreducible error is flat."></canvas>
     <ul><li>Squared bias generally falls as the fit can capture more of the signal.</li><li>Variance generally rises as the fitted function responds more strongly to sample fluctuations.</li><li>Training error for nested least squares cannot rise because every old fit is still feasible.</li><li>Irreducible error is flat because changing the estimator leaves the outcome noise unchanged.</li><li>Expected test error often first falls and then rises, reflecting the net change in squared bias and variance.</li></ul>`},
@@ -386,8 +1380,10 @@ const exercises = [
 const $ = id => document.getElementById(id);
 const topicMap = new Map(topics.map(topic => [topic.id, topic]));
 const exerciseMap = new Map(exercises.map(exercise => [exercise.id, exercise]));
+const learningQuestions = learningStages.flatMap((stage, index) =>
+  stage.questions.map(question => ({...question, stage:index})));
 const storageKey = "bse-foundations-exam-practice-v1";
-let saved = {drafts:{}, done:{}, last:"", order:[]};
+let saved = {drafts:{}, done:{}, last:"", order:[], learned:{}, learnLast:1};
 let canSave = true;
 try {
   const stored = JSON.parse(localStorage.getItem(storageKey));
@@ -396,7 +1392,9 @@ try {
       drafts:stored.drafts && typeof stored.drafts === "object" ? stored.drafts : {},
       done:stored.done && typeof stored.done === "object" ? stored.done : {},
       last:typeof stored.last === "string" ? stored.last : "",
-      order:Array.isArray(stored.order) ? stored.order : []
+      order:Array.isArray(stored.order) ? stored.order : [],
+      learned:stored.learned && typeof stored.learned === "object" ? stored.learned : {},
+      learnLast:Number.isInteger(stored.learnLast) ? stored.learnLast : 1
     };
   }
 } catch {
@@ -496,6 +1494,7 @@ function renderReview() {
 
 let activeId = "";
 let activeGroup = "all";
+let activeLearn = null;
 let currentView = "";
 let pendingFocus = null;
 
@@ -535,10 +1534,10 @@ function showSaveState() {
   $("save-note").textContent = canSave ? (hasDraft ? "Draft saved in this browser." : "") : "Drafts are available while this tab stays open.";
 }
 
-function setReveal(id, visible) {
+function setReveal(id, visible, label = id) {
   $(id).hidden = !visible;
   $(id + "-btn").setAttribute("aria-expanded", String(visible));
-  $(id + "-btn").textContent = (visible ? "Hide " : "Show ") + id;
+  $(id + "-btn").textContent = (visible ? "Hide " : "Show ") + label;
 }
 
 function showQuestion(exercise, group) {
@@ -571,16 +1570,73 @@ function showQuestion(exercise, group) {
   }
 }
 
+function updateLearningProgress(question) {
+  const understood = Boolean(saved.learned[question.id]);
+  $("learn-done-btn").setAttribute("aria-pressed", String(understood));
+  $("learn-done-btn").textContent = understood ? "✓ Understood" : "Mark understood";
+  const total = learningQuestions.filter(item => saved.learned[item.id]).length;
+  $("learn-progress-text").textContent = `${total} of ${learningQuestions.length} understood`;
+  $("learn-progress").max = learningQuestions.length;
+  $("learn-progress").value = total;
+  $("learn-save-note").hidden = canSave;
+  $("learn-stage-list").innerHTML = learningStages.map((stage, index) => {
+    const remaining = stage.questions.filter(item => !saved.learned[item.id]);
+    const reviewStart = remaining[0] ?? stage.questions[0];
+    const progress = remaining.length ? `${stage.questions.length - remaining.length}/${stage.questions.length}` : "Complete";
+    return `<li><a href="#learn/${reviewStart.id}" ${index === question.stage ? 'aria-current="step"' : ""}>
+      <span>${index + 1}. ${stage.title}</span><small>${progress}</small>
+    </a></li>`;
+  }).join("");
+  $("learn-grid").innerHTML = learningStages[question.stage].questions.map(item => {
+    const done = Boolean(saved.learned[item.id]);
+    return `<a href="#learn/${item.id}" ${item.id === question.id ? 'aria-current="step"' : ""}
+      data-understood="${done}" aria-label="Question ${item.id}${done ? ", understood" : ""}">${done ? "✓ " : ""}${item.id}</a>`;
+  }).join("");
+}
+
+function showLearningQuestion(id, changedView) {
+  const question = learningQuestions[id - 1] ?? learningQuestions[0];
+  const stage = learningStages[question.stage];
+  const changedQuestion = activeLearn?.id !== question.id;
+  activeLearn = question;
+  if (changedQuestion) {
+    $("learn-stage").textContent = `Stage ${question.stage + 1} · ${stage.title}`;
+    $("learn-topic").textContent = topicMap.get(question.group).title;
+    $("learn-topic").href = "#review/" + question.group;
+    $("learn-question-title").textContent = question.title;
+    $("learn-prompt").textContent = question.prompt;
+    $("learn-hint-text").textContent = question.hint;
+    $("learn-solution-text").textContent = question.solution;
+    $("learn-source").textContent = "Classroom · " + question.source;
+    $("learn-position").textContent = `Question ${question.id} of ${learningQuestions.length}`;
+    $("learn-prev").disabled = question.id === 1;
+    $("learn-next").disabled = question.id === learningQuestions.length;
+    setReveal("learn-hint", false, "hint");
+    setReveal("learn-solution", false, "solution");
+  }
+  saved.learnLast = question.id;
+  persist();
+  updateLearningProgress(question);
+  if (changedView) {
+    window.scrollTo(0, 0);
+    $("learn-title").focus({preventScroll:true});
+  } else if (changedQuestion) {
+    $("learn-question-title").focus();
+  }
+}
+
 function route() {
   const [page, group, questionId] = location.hash.slice(1).split("/");
   const review = page === "review";
   const allQuestions = page === "all-questions";
-  const nextView = review || allQuestions ? page : "practice";
+  const learn = page === "learn";
+  const nextView = review || allQuestions || learn ? page : "practice";
   const changedView = nextView !== currentView;
   currentView = nextView;
-  $("practice-view").hidden = review || allQuestions;
+  $("practice-view").hidden = nextView !== "practice";
   $("review-view").hidden = !review;
   $("all-questions-view").hidden = !allQuestions;
+  $("learn-view").hidden = !learn;
   for (const link of document.querySelectorAll(".route a")) {
     if (link.hash === "#" + nextView) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
@@ -588,6 +1644,11 @@ function route() {
   for (const link of $("side-topic-list").querySelectorAll("a")) {
     if (review && link.hash === location.hash) link.setAttribute("aria-current", "location");
     else link.removeAttribute("aria-current");
+  }
+  if (learn) {
+    showLearningQuestion(group ? Number(group) : saved.learnLast, changedView);
+    pendingFocus = null;
+    return;
   }
   if (review) {
     if (topicMap.has(group)) {
@@ -734,6 +1795,16 @@ $("all-question-list").addEventListener("change", event => {
   $("all-status-" + id).textContent = reviewed ? "Reviewed" : "Not reviewed";
   updateReviewedProgress();
 });
+$("learn-hint-btn").addEventListener("click", () => setReveal("learn-hint", $("learn-hint").hidden, "hint"));
+$("learn-solution-btn").addEventListener("click", () => setReveal("learn-solution", $("learn-solution").hidden, "solution"));
+$("learn-done-btn").addEventListener("click", () => {
+  const id = activeLearn.id;
+  saved.learned[id] = !saved.learned[id];
+  persist();
+  updateLearningProgress(activeLearn);
+});
+$("learn-prev").addEventListener("click", () => { location.hash = `learn/${activeLearn.id - 1}`; });
+$("learn-next").addEventListener("click", () => { location.hash = `learn/${activeLearn.id + 1}`; });
 $("done-btn").addEventListener("click", () => {
   saved.done[activeId] = !saved.done[activeId];
   persist();
