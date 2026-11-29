@@ -1,0 +1,751 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Foundations of Data Science | Exam practice</title>
+<style>
+:root {
+  --paper:#f5f3eb; --surface:#fffdfa; --ink:#202723; --muted:#536059;
+  --line:#dcded2; --accent:#a74127; --accent-hover:#87331e; --wash:#f7eee6;
+  --side:#1b322b; --side-deep:#182c26; --side-light:#d3e1d6; --side-muted:#b4c6ba;
+  --sans:"Avenir Next","Segoe UI",system-ui,sans-serif;
+  --title:Georgia,"Times New Roman",serif;
+  --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.58 var(--sans); }
+button, textarea, select { font:inherit; }
+button, a, select { -webkit-tap-highlight-color:transparent; }
+button { cursor:pointer; }
+button:disabled { cursor:default; opacity:.46; }
+a { color:inherit; text-underline-offset:3px; }
+:focus-visible { outline:3px solid #cf744d; outline-offset:4px; }
+p { margin:.65rem 0; }
+h1,h2,h3 { margin:0; }
+h1 { font:normal clamp(2.45rem,5.1vw,4.6rem)/.98 var(--title); letter-spacing:-.058em; }
+h2 { font:normal clamp(1.65rem,3vw,2.55rem)/1.1 var(--title); letter-spacing:-.038em; }
+h3 { font-size:1.05rem; line-height:1.3; }
+small { font-size:.84rem; }
+.sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.skip { position:absolute; top:12px; left:12px; background:white; padding:8px; transform:translateY(-170%); z-index:10; }
+.skip:focus { transform:none; }
+.layout { display:grid; grid-template-columns:248px minmax(0,1fr); min-height:100vh; }
+.sidebar { background:var(--side); color:var(--side-light); padding:35px 23px 28px; min-height:100vh; }
+.side-inner { position:sticky; top:30px; }
+.course { display:flex; align-items:center; gap:11px; color:white; margin:0 4px 35px; }
+.course-icon { width:31px; height:32px; display:grid; place-items:center; flex:none; }
+.course-icon span { width:24px; height:26px; border:1px solid #b7ceba; border-radius:3px; position:relative; }
+.course-icon span::before,.course-icon span::after { content:""; position:absolute; left:5px; width:11px; border-top:1px solid #b7ceba; }
+.course-icon span::before { top:8px; } .course-icon span::after { top:14px; width:8px; }
+.course-name { font-weight:660; font-size:.9rem; line-height:1.23; max-width:150px; }
+.route { display:flex; flex-direction:column; gap:5px; }
+.route a { display:flex; align-items:center; gap:10px; border:1px solid transparent; padding:9px 12px; text-decoration:none; border-radius:7px; font-size:.94rem; font-weight:610; }
+.route a:hover, .route a[aria-current="page"] { background:#2e493e; color:white; border-color:#3a574b; }
+.route a[aria-current="page"]::after { content:""; margin-left:auto; background:#edac89; width:6px; height:6px; border-radius:50%; }
+.nav-icon { width:19px; text-align:center; flex:none; font:1rem/1 var(--mono); }
+.side-topics { margin-top:29px; border-top:1px solid #3c554a; padding-top:20px; }
+.side-label, .eyebrow { font:600 .7rem/1.4 var(--mono); letter-spacing:.095em; text-transform:uppercase; }
+.side-label { margin:0 0 8px 12px; color:var(--side-muted); }
+.side-topics a { font-size:.84rem; padding:6px 10px 6px 12px; line-height:1.25; border-radius:5px; display:block; text-decoration:none; }
+.side-topics a:hover, .side-topics a[aria-current] { color:white; background:#2e493e; }
+.side-topics a[aria-current] { box-shadow:inset 2px 0 #edac89; }
+main { width:100%; max-width:1255px; padding:43px clamp(26px,5.2vw,85px) 36px; margin:0 auto; min-width:0; }
+.page-head { margin-bottom:33px; }
+.eyebrow { color:var(--accent); margin:0 0 10px; }
+.lede { color:var(--muted); margin:12px 0 0; max-width:62ch; }
+.practice-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(204px,258px); gap:21px; align-items:start; }
+.question-card,.queue,.review-topic { background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+.question-card { overflow:hidden; min-width:0; box-shadow:0 12px 30px #28372e08; }
+.question-inner { padding:clamp(17px,3.2vw,32px); }
+.question-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:14px; color:var(--muted); font: .77rem/1.5 var(--mono); }
+.question-kind { color:var(--accent); font-weight:650; background:var(--wash); border-radius:4px; padding:3px 7px; }
+.question-meta a:hover { color:var(--accent); }
+.prompt { margin:16px 0 22px; }
+.prompt p { margin:.68rem 0; }
+.parts { padding-left:1.65rem; margin:.65rem 0; list-style:lower-alpha; }
+.parts li { padding-left:.18rem; margin:.35rem 0; }
+.formula { font-family:var(--title); background:#f2f3ec; color:#203127; border:1px solid #e1e6d8; border-radius:7px; margin:.8rem 0; padding:.55rem .8rem; font-size:1.05rem; overflow-wrap:anywhere; }
+.table-wrap { overflow-x:auto; margin:.9rem 0; }
+.data-table { border-collapse:collapse; font-size:.9rem; line-height:1.37; text-align:left; width:100%; margin:.65rem 0; }
+.table-wrap .data-table { margin:0; }
+.data-table th,.data-table td { border-bottom:1px solid var(--line); padding:8px 10px; vertical-align:top; }
+.data-table thead { color:#2b4438; background:#eff3eb; }
+.data-table tbody th { font-weight:620; }
+.answer-label { font-weight:650; display:block; margin-bottom:5px; }
+textarea { display:block; width:100%; padding:11px 12px; line-height:1.54; min-height:113px; resize:vertical; border:1px solid #c8cec4; background:#fff; color:var(--ink); border-radius:8px; }
+textarea::placeholder { color:#637269; }
+.draft-note { color:var(--muted); margin:5px 0 0; font-size:.76rem; min-height:1.05rem; }
+.actions { margin-top:15px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.btn { display:inline-flex; justify-content:center; align-items:center; gap:5px; padding:7px 12px; border:1px solid #c7cec3; text-decoration:none; border-radius:7px; background:transparent; color:var(--ink); font-size:.88rem; font-weight:620; line-height:1.45; }
+.btn:hover:not(:disabled) { background:#eef2eb; }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
+.btn.primary:hover:not(:disabled) { background:var(--accent-hover); }
+.btn[aria-pressed="true"] { background:#e8f0e8; color:#23472f; border-color:#9bb59c; }
+.reveal { background:#eff4ed; border:1px solid #d5e3d3; border-radius:8px; padding:15px 17px; margin-top:15px; font-size:.95rem; }
+.reveal h3 { margin-bottom:3px; color:#284f38; }
+.reveal p:last-child { margin-bottom:0; }
+.card-foot { border-top:1px solid var(--line); background:#faf9f4; padding:13px clamp(17px,3.2vw,32px); display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.position { font:.75rem/1.5 var(--mono); color:var(--muted); text-align:center; }
+.queue { padding:18px 16px 13px; min-width:0; }
+.queue h2 { font-size:1.39rem; margin:0 0 11px; }
+.queue label { display:block; margin-bottom:3px; color:var(--muted); font-size:.78rem; font-weight:650; }
+.queue-shuffle { width:100%; margin:6px 0 0; }
+.queue select { width:100%; color:var(--ink); border:1px solid #c7cec3; border-radius:6px; background:white; padding:5px; font-size:.83rem; }
+.progress-wrap { padding:14px 0 12px; }
+.progress-text { display:flex; justify-content:space-between; gap:6px; font-size:.76rem; color:var(--muted); line-height:1.35; margin:0 0 5px; }
+progress { width:100%; display:block; height:5px; background:#e6e8df; border:0; border-radius:10px; accent-color:#476c53; }
+progress::-webkit-progress-bar { background:#e6e8df; border-radius:10px; }
+progress::-webkit-progress-value { background:#476c53; border-radius:10px; }
+progress::-moz-progress-bar { background:#476c53; border-radius:10px; }
+.queue-list { list-style:none; margin:0; padding:0 1px 0 0; max-height:410px; overflow:auto; scrollbar-color:#b5bfb3 transparent; }
+.queue-list li + li { margin-top:2px; }
+.queue-list a { display:grid; grid-template-columns:24px minmax(0,1fr); gap:5px; padding:6px 7px; font-size:.79rem; line-height:1.35; text-decoration:none; border-radius:6px; border:1px solid transparent; }
+.queue-list a:hover { background:#f0f3ed; }
+.queue-list a[aria-current] { color:#8c311a; background:var(--wash); border-color:#ead5c8; font-weight:650; }
+.q-index { font:.72rem/1.5 var(--mono); color:var(--muted); }
+.q-done { color:#31633a; }
+.review { display:grid; gap:10px; max-width:900px; }
+.review-topic { padding:0; scroll-margin-top:18px; }
+.review-topic summary { list-style:none; cursor:pointer; padding:14px 20px; display:flex; justify-content:space-between; align-items:center; gap:14px; min-height:60px; font:normal clamp(1.3rem,2.8vw,1.75rem)/1.15 var(--title); letter-spacing:-.016em; }
+.review-topic summary::-webkit-details-marker { display:none; }
+.review-topic summary::after { content:"+"; color:var(--accent); flex:none; font:1.2rem/1 var(--mono); }
+.review-topic[open] summary::after { content:"−"; }
+.review-topic summary:hover { background:#f3f5ef; border-radius:14px; }
+.review-topic[open] summary { border-bottom:1px solid var(--line); }
+.review-content { padding:16px 20px 20px; }
+.review-section { margin:0 0 16px; }
+.review-section + .review-section { border-top:1px solid var(--line); padding-top:15px; }
+.review-section p { margin:.48rem 0; }
+.review-footer { display:flex; gap:10px 15px; flex-wrap:wrap; justify-content:space-between; align-items:center; }
+.review-footer small { color:var(--muted); }
+.source-note { margin-top:24px; color:var(--muted); font-size:.79rem; }
+.source-note summary { cursor:pointer; max-width:max-content; }
+.source-note p { max-width:89ch; }
+.all-progress { max-width:900px; margin:0 0 18px; color:var(--muted); font-size:.9rem; }
+.all-progress p { margin:0 0 6px; }
+.all-questions { display:grid; gap:15px; max-width:900px; }
+.all-question-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:8px 16px; }
+.all-question-head h2 { font-size:clamp(1.45rem,3vw,2.15rem); }
+.review-status { display:inline-flex; align-items:center; gap:7px; padding:5px 9px; border:1px solid var(--line); border-radius:6px; color:var(--muted); font-size:.88rem; font-weight:600; cursor:pointer; }
+.review-status input { margin:0; width:1rem; height:1rem; accent-color:#476c53; cursor:pointer; }
+.review-status:has(input:checked) { color:#23472f; background:#e8f0e8; border-color:#9bb59c; }
+.all-questions .prompt { margin:12px 0; }
+canvas { display:block; max-width:100%; height:auto; margin:8px 0; background:#fffdfa; border-radius:5px; }
+.tree-list, .tree-list ul { padding-left:20px; }
+@media (max-width:1110px) {
+  .layout { grid-template-columns:205px minmax(0,1fr); }
+  .sidebar { padding-right:15px; padding-left:15px; }
+  main { padding-inline:27px; }
+  .practice-layout { grid-template-columns:minmax(0,1fr) minmax(180px,224px); gap:14px; }
+}
+@media (max-width:850px) {
+  .layout { grid-template-columns:1fr; }
+  .sidebar { padding:13px max(18px,4vw); min-height:0; }
+  .side-inner { position:static; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .course { margin:0; }
+  .course-name { max-width:none; }
+  .route { flex-direction:row; }
+  .route a { padding:6px 9px; }
+  .route a[aria-current="page"]::after,.side-topics { display:none; }
+  main { padding:28px max(18px,4vw); }
+  .page-head { margin-bottom:21px; }
+}
+@media (max-width:620px) {
+  .side-inner,.route { flex-wrap:wrap; }
+  .practice-layout { grid-template-columns:1fr; }
+  .queue { grid-row:1; padding:12px 13px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px 14px; }
+  .queue h2 { display:none; }
+  .progress-wrap { padding:3px 0 0; align-self:end; padding-bottom:6px; }
+  .queue-list { grid-column:1 / -1; display:flex; overflow-x:auto; max-height:none; margin-top:5px; gap:3px; }
+  .queue-list li + li { margin-top:0; }
+  .queue-list a { display:block; min-width:34px; padding:4px 7px; text-align:center; }
+  .queue-list .q-title,.nav-icon,.course-icon { display:none; }
+  .course-name { max-width:125px; font-size:.75rem; }
+  .route a { font-size:.8rem; }
+  .review-topic summary,.review-content { padding-inline:14px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="layout">
+  <aside class="sidebar" aria-label="Study navigation">
+    <div class="side-inner">
+      <div class="course"><span class="course-icon" aria-hidden="true"><span></span></span><span class="course-name">Foundations of Data Science</span></div>
+      <nav class="route" aria-label="Main menu">
+        <a href="#practice"><span class="nav-icon" aria-hidden="true">▤</span> Practice</a>
+        <a href="#all-questions"><span class="nav-icon" aria-hidden="true">▦</span> All Questions</a>
+        <a href="#review"><span class="nav-icon" aria-hidden="true">≡</span> Explanations</a>
+      </nav>
+      <nav class="side-topics" aria-label="Explanation topics">
+        <p class="side-label">Course topics</p>
+        <div id="side-topic-list"></div>
+      </nav>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <noscript><p>Enable JavaScript to use the question bank and explanation toggles.</p></noscript>
+    <section id="practice-view" aria-labelledby="practice-title">
+      <header class="page-head">
+        <p class="eyebrow">Pen and paper exam</p>
+        <h1 id="practice-title" tabindex="-1">Exam practice</h1>
+      </header>
+      <div class="practice-layout">
+        <article class="question-card" aria-labelledby="question-title">
+          <div class="question-inner">
+            <div class="question-meta" id="question-meta"></div>
+            <h2 id="question-title" tabindex="-1"></h2>
+            <div class="prompt" id="prompt"></div>
+            <label class="answer-label" for="answer">Your answer</label>
+            <textarea id="answer" placeholder="Type here or work on paper." aria-describedby="save-note"></textarea>
+            <p id="save-note" class="draft-note"></p>
+            <div class="actions">
+              <button class="btn primary" id="solution-btn" type="button" aria-expanded="false" aria-controls="solution">Show solution</button>
+              <button class="btn" id="hint-btn" type="button" aria-expanded="false" aria-controls="hint">Show hint</button>
+              <button class="btn" id="done-btn" type="button" aria-pressed="false">Mark complete</button>
+            </div>
+            <div class="reveal" id="hint" hidden></div>
+            <div class="reveal" id="solution" hidden></div>
+          </div>
+          <footer class="card-foot">
+            <button class="btn" id="prev" type="button">Previous</button>
+            <span class="position" id="position" aria-live="polite"></span>
+            <button class="btn" id="next" type="button">Next</button>
+          </footer>
+        </article>
+        <aside class="queue" aria-labelledby="queue-title">
+          <h2 id="queue-title">Question list</h2>
+          <div><label for="topic-filter">Practice topic</label><select id="topic-filter"><option value="all">All topics</option></select><button class="btn queue-shuffle" id="shuffle" type="button">Shuffle questions</button></div>
+          <div class="progress-wrap">
+            <p class="progress-text"><span>Completed</span><span id="progress-text"></span></p>
+            <progress id="progress" aria-label="Questions completed" value="0" max="1"></progress>
+          </div>
+          <ol class="queue-list" id="queue-list" aria-label="Exercises"></ol>
+        </aside>
+      </div>
+    </section>
+
+    <section id="all-questions-view" aria-labelledby="all-questions-title" hidden>
+      <header class="page-head">
+        <h1 id="all-questions-title" tabindex="-1">All Questions</h1>
+      </header>
+      <div class="all-progress">
+        <p id="reviewed-count" role="status"></p>
+        <progress id="reviewed-progress" aria-label="Questions reviewed"></progress>
+        <p id="reviewed-save-note" hidden>Review status lasts while this tab stays open.</p>
+      </div>
+      <div class="all-questions" id="all-question-list"></div>
+    </section>
+
+    <section id="review-view" aria-labelledby="review-title" hidden>
+      <header class="page-head">
+        <p class="eyebrow">Classroom notes</p>
+        <h1 id="review-title" tabindex="-1">Explanations</h1>
+        <p class="lede">Open a topic for the formulas, the reasoning, and a link to its textbook practice.</p>
+      </header>
+      <div id="review-topics" class="review"></div>
+      <details class="source-note">
+        <summary>Lecture sources</summary>
+        <p>Cell numbers are counted from the top of the original Classroom notebooks. Chapters 1–5 correspond to <code>01_MissingData_FeatureEngineering.ipynb</code>, <code>02_IntroVisualization.ipynb</code>, <code>03_Regression.ipynb</code>, <code>04_Classification.ipynb</code>, and <code>05_NonlinearModels.ipynb</code>. The exam review ends at random forests in Chapter 5.</p>
+      </details>
+    </section>
+  </main>
+</div>
+<script>
+const topics = [
+  {id:"data", title:"Missing data & features", ref:"Chapter 1 · cells 6–44, 45–68", cards:[
+    ["Choose an imputation rule", `<p>First ask why a value is missing and what information is available when you predict. Dropping rows costs observations and can change the sample. Dropping columns costs predictors. You can also use observed features to predict a missing predictor.</p>
+    <p>Mean, median and mode are simple fills. A mean fill preserves the observed mean and reduces variance by adding observations with zero deviation from that mean. A group mean can preserve differences across groups. Use only a group label available at prediction time.</p>
+    <p><strong>Example.</strong> Observed ages 20 and 40 have a mean of 30. Filling one missing age with 30 keeps the mean and the sum of squared deviations of 200. Sample variance falls from 200/(2 − 1) to 200/(3 − 1). For a time series, take a value that was already available at the forecast date.</p>`],
+    ["Transform features and avoid leakage", `<p>Fit imputation values, scales and data-derived cutoffs on training data only. In cross-validation, fit them again inside each training fold and apply them to that fold’s held-out observations. Missingness indicators can be useful if the fact of missingness is observable at prediction time.</p>
+    <p><strong>Scaling.</strong> Standardize with (x − mean)/SD. Robust scaling uses (x − median)/IQR. Min–max scaling uses (x − min)/(max − min). A variable measured in large units can dominate Euclidean distance, while changing units also changes the coefficient size and therefore its penalty. Tree splits depend on order, so increasing rescalings preserve candidate partitions.</p>
+    <p><strong>Other tools.</strong> Binning, logs for positive values, interaction terms, splitting structured categories, merging similar rare categories, calendar dummies and external data available at prediction time. Inspect unusual observations before removing them.</p>`]
+  ]},
+  {id:"viz", title:"Visualization", ref:"Chapter 2 · cells 3–6, 10–81", cards:[
+    ["Pick the plot for the comparison", `<p><strong>Association between two numerical variables:</strong> scatterplot. <strong>Changes over time:</strong> line plot. <strong>One value per category:</strong> bar chart. <strong>Distribution of a numerical variable:</strong> histogram or density plot. <strong>Distributions across groups:</strong> side-by-side boxplots or violins. <strong>Values across a grid:</strong> heatmap.</p>
+    <p>A boxplot shows the median and quartiles. Its whiskers follow a chosen convention, and unusually distant points may be plotted separately. A violin adds distributional shape. For a histogram, bin width affects how much structure you see. Use position on a shared scale for precise comparisons, ordered encodings for ordered data, and distinguishable colors or shapes for categories.</p>`]
+  ]},
+  {id:"reg", title:"Regression & bias–variance", ref:"Chapter 3 · cells 2–48", cards:[
+    ["Understand what least squares fits", `<p>Supervised learning uses labeled pairs (x, y). A quantitative target gives a regression problem. A categorical target gives a classification problem. Under squared loss, the best population prediction is f(x) = E[Y | X = x]. OLS approximates it by minimizing training RSS, or equivalently training MSE = RSS/n.</p>
+    <div class="formula">ŷ = β̂₀ + x′β̂ &nbsp;·&nbsp; β̂ = (X′X)⁻¹X′y when X includes the intercept and has full column rank</div>
+    <p>With an intercept, in-sample R² = 1 − RSS/TSS measures fit relative to the sample mean. A quadratic or cubic fit is nonlinear in x and linear in the coefficients. In an interaction model β₀ + β₁x + β₂D + β₃xD, switching D from 0 to 1 changes the fitted value by β₂ + β₃x.</p>
+    <p><strong>Exam move.</strong> For nested models, the larger model can set extra coefficients to zero. Its training RSS can only fall or stay unchanged. Test RSS depends on generalization.</p>`],
+    ["Explain the five flexibility curves", `<div class="formula">Expected test MSE at x₀ = squared bias + variance + irreducible noise</div>
+    <p><strong>Bias</strong> is the gap between the average prediction across repeated training samples and f(x₀). <strong>Variance</strong> is how much predictions at x₀ vary across those samples. Greater flexibility typically reduces squared bias and raises variance. Noise from a new outcome is irreducible.</p>
+    <p>For a nested sequence fitted by least squares, training error is nonincreasing. Expected test error often falls and then rises if the variance cost overtakes the bias gain. A U-shape is typical. Its exact shape depends on the data and models.</p>`]
+  ]},
+  {id:"cv", title:"Validation & cross-validation", ref:"Chapter 3 · cells 39–47, 69–79 · Chapter 5 · cells 26–34, 64–75", cards:[
+    ["Choose, tune and evaluate", `<p><strong>Train</strong> to estimate model parameters. <strong>Validate</strong> to choose the model or hyperparameters. <strong>Test</strong> the selected procedure on held-out data. For forecasting, respect the time ordering and use past observations to predict future ones.</p>
+    <table class="data-table"><thead><tr><th scope="col">Method</th><th scope="col">What you do</th><th scope="col">Tradeoff</th></tr></thead><tbody>
+    <tr><th scope="row">Validation split</th><td>Fit on one block, score the other.</td><td>Simple. The score can depend heavily on the split and smaller training size.</td></tr>
+    <tr><th scope="row">K-fold CV</th><td>Hold out each fold once, refit on the other folds, then average held-out losses.</td><td>Uses every observation for validation. Requires K fits per candidate.</td></tr>
+    <tr><th scope="row">LOOCV</th><td>Use n folds of size one, train each model on n − 1 observations.</td><td>Training size is close to n. There are n fits and the training sets overlap heavily.</td></tr></tbody></table>
+    <p>For a complete CV pass, sum the held-out losses and divide by n. Use squared errors for MSE and 0/1 errors for misclassification. With unequal fold sizes this weights each fold by its size. LOOCV uses every possible singleton holdout, so changing a random seed leaves its result unchanged for fixed data and a deterministic fitting procedure.</p>`]
+  ]},
+  {id:"shrink", title:"Lasso, ridge & Elastic Net", ref:"Chapter 3 · cells 51–60, 69–79", cards:[
+    ["Recognize the penalties", `<p>Minimize RSS plus a penalty on slopes. Leave the intercept unpenalized and put predictors on comparable scales.</p>
+    <table class="data-table"><thead><tr><th scope="col">Method</th><th scope="col">Penalty</th><th scope="col">What to expect</th></tr></thead><tbody>
+    <tr><th scope="row">Ridge</th><td>λΣβⱼ²</td><td>Shrinks slopes toward zero, typically without exact zeros. Tends to group correlated predictors.</td></tr>
+    <tr><th scope="row">Lasso</th><td>λΣ|βⱼ|</td><td>Can set slopes exactly to zero. May pick one of several similar predictors.</td></tr>
+    <tr><th scope="row">Elastic Net</th><td>λΣ[α|βⱼ| + (1 − α)βⱼ²]</td><td>Combines selection with grouping. This uses the slide convention for the penalty.</td></tr></tbody></table>
+    <p>For centered y and orthonormal predictor columns, ridge gives β̂<sub>OLS</sub>/(1 + λ) under the RSS objective above. The lasso shrinks each OLS slope by soft-thresholding. Reduce its absolute value by the threshold, floor at zero, and restore the original sign. With RSS + λΣ|βⱼ| the threshold is λ/2. The numerical threshold changes with the scaling of the objective.</p>`],
+    ["Read the tuning parameter correctly", `<p>Increasing the penalty λ tightens shrinkage. At λ = 0 you recover least squares. For very large λ the fit approaches an intercept-only model. Training RSS is nondecreasing, while variance typically falls and squared bias typically rises. Irreducible error stays fixed. Choose λ by cross-validation.</p>
+    <p>In the constrained formulation, increasing the budget s relaxes the bound on Σ|βⱼ| or Σβⱼ² and moves the fit toward least squares. A selected lasso feature is a predictor that helps the fitted model under the chosen penalty. Its selection alone gives no causal interpretation.</p>`]
+  ]},
+  {id:"class", title:"Classification, logit & ROC", ref:"Chapter 4 · cells 11–30, 45–95", cards:[
+    ["Go from score to probability to decision", `<p>For binary Y, E[Y | x] = P(Y = 1 | x) = p(x). The linear score η = β₀ + x′β is the log odds. One extra unit of xⱼ multiplies the odds by e<sup>βⱼ</sup>, holding the other predictors fixed. Fit the binary model by maximizing the Bernoulli likelihood.</p>
+    <div class="formula">odds = p/(1 − p) &nbsp;·&nbsp; logit(p) = log[p/(1 − p)] &nbsp;·&nbsp; p = 1/(1 + e<sup>−η</sup>)</div>
+    <p>Predict 1 when p &gt; t. With zero costs for correct predictions, t = C<sub>FP</sub>/(C<sub>FP</sub> + C<sub>FN</sub>). Compare the expected cost of predicting 1, (1 − p)C<sub>FP</sub>, with that of predicting 0, pC<sub>FN</sub>. For multiclass logit, use probabilities that sum to one and log odds relative to a reference class. Ridge and lasso penalties can also regularize logistic regression.</p>`],
+    ["Read the confusion matrix and ROC", `<table class="data-table"><thead><tr><th scope="col">Actual class</th><th scope="col">Predict positive</th><th scope="col">Predict negative</th></tr></thead><tbody>
+    <tr><th scope="row">Positive</th><td>TP</td><td>FN</td></tr><tr><th scope="row">Negative</th><td>FP</td><td>TN</td></tr></tbody></table>
+    <p>TPR (sensitivity) = TP/(TP + FN). FPR = FP/(FP + TN). Specificity = 1 − FPR. Overall error = (FP + FN)/n. For example, if 8 of 10 positive cases and 3 of 20 negative cases are flagged, TPR is 80% and FPR is 15%. Raising the threshold can only reduce or leave unchanged both TPR and FPR when scores are fixed.</p>
+    <p>ROC traces TPR (vertical) against FPR (horizontal) across thresholds. AUC measures how often a positive case has a larger score than a negative case, with half credit for ties under the standard convention. With rare positives, classify-everyone-negative can have high accuracy and zero sensitivity. Oversampling, undersampling or class weights can change how the model learns. Changing the training class balance can affect probability calibration. A strictly increasing correction to the scores preserves the ranking and AUC.</p>`]
+  ]},
+  {id:"knn", title:"K-nearest neighbors", ref:"Chapter 5 · cells 4–34", cards:[
+    ["Predict locally and tune K", `<p>Compute distances to the training cases, rank smallest first, then average the K nearest responses for regression, or take the majority class for classification. The fraction of neighbors in a class estimates its local probability. Squared Euclidean distance gives the same ordering and is easier by hand.</p>
+    <p>Small K follows local detail and is sensitive to individual observations. Larger K smooths predictions, usually increasing bias and reducing variance. Tune K on validation data. At 1-NN, ordinary in-sample evaluation that lets each observation match itself often reports zero training error.</p>
+    <p><strong>Check yourself.</strong> Why does standardizing help? Distance should reflect meaningful relative differences across features. Why can many irrelevant dimensions hurt? Finding cases that are jointly close becomes difficult and the chosen neighbors can be far away.</p>`]
+  ]},
+  {id:"tree", title:"Decision trees & pruning", ref:"Chapter 5 · cells 36–46, 63–88", cards:[
+    ["Translate a tree into a partition", `<p>Each split asks whether xⱼ ≤ s. A leaf’s region is the intersection of all conditions along its path. A vertical line corresponds to a split on x₁ when it is the horizontal axis. Draw a line only inside its parent region. A regression leaf predicts its average Y. A classification leaf predicts the majority class or supplies class proportions.</p>
+    <p><strong>Example.</strong> If the root splits at x₁ = 2 and only the left branch splits at x₂ = 5, draw the vertical line across the diagram and the horizontal line only for x₁ ≤ 2.</p>`],
+    ["Grow, constrain and evaluate a tree", `<p>At each node, try predictor and cutoff combinations. For regression, choose the split with the smallest total within-child RSS. For classification, choose a split that improves class purity. Repeat on the two children. This greedy search chooses the best next split given the current node.</p>
+    <p>Small leaf-size limits and deep trees give more flexibility, but predictions can be unstable across training samples. Pruning removes branches from a grown tree. Choose complexity by validation or cross-validation. Training fit typically weakens after pruning and test fit can improve or worsen.</p>
+    <p>Trees perform implicit feature selection because unused variables never split a node. A variable-importance measure can sum the impurity reductions from splits using that feature.</p>`]
+  ]},
+  {id:"forest", title:"Bagging & random forests", ref:"Chapter 5 · cells 89–123", cards:[
+    ["Separate the two sources of randomness", `<p><strong>Bagging.</strong> Draw n training rows with replacement for each tree, grow the trees separately, then average predictions for regression or vote for classification. Averaging stabilizes high-variance trees. You lose the simple path interpretation of a single tree.</p>
+    <p><strong>Random forest.</strong> Also draw a fresh subset of m candidate predictors at each split. This helps stop the strongest predictor from dominating the same early split across many trees. Similar trees make similar errors, which limits what averaging can achieve. With m = p, the method reduces to bagging under the same settings. Very small m can hide useful predictors at many nodes.</p>`],
+    ["Explain the variance floor and OOB error", `<div class="formula">Var(average) = σ²[ρ + (1 − ρ)/M]</div>
+    <p>For M trees with common variance σ² and common pairwise correlation ρ, more trees reduce the second term. The first term remains, so decorrelating trees matters. If ρ = 1, averaging achieves no variance reduction.</p>
+    <p>An observation is out of bag (OOB) for a tree if that tree’s bootstrap sample omitted it. To obtain OOB error, predict each training observation using only its OOB trees and score those predictions against the observed responses. Features per split and number of trees are distinct settings.</p>`]
+  ]}
+];
+
+const exercises = [
+  {id:"curves", title:"Sketch the bias–variance curves", group:"reg", ref:"2.3 · p. 53", mode:"Sketch", prompt:`<p>Draw the usual trajectories of squared bias, variance, training error, test error and irreducible error against model flexibility. Explain the shape of each curve.</p>`, hint:"Start with the three contributions to expected test MSE. Then use the nesting argument for training error.", answer:`<canvas data-bias-chart width="650" height="275" role="img" aria-label="Schematic. Squared bias and training error fall, variance rises, test error is U-shaped, and irreducible error is flat."></canvas>
+    <ul><li>Squared bias generally falls as the fit can capture more of the signal.</li><li>Variance generally rises as the fitted function responds more strongly to sample fluctuations.</li><li>Training error for nested least squares cannot rise because every old fit is still feasible.</li><li>Irreducible error is flat because changing the estimator leaves the outcome noise unchanged.</li><li>Expected test error often first falls and then rises, reflecting the net change in squared bias and variance.</li></ul>`},
+  {id:"logit-grade", title:"Predict a grade probability", group:"class", ref:"4.6 · p. 191", mode:"Calculate", prompt:`<p>A logistic regression models the chance of getting an A from hours studied H and undergraduate GPA G. Its fitted log odds are −6 + 0.05H + G.</p>
+    <ol class="parts"><li>Find the predicted probability for a student with H = 40 and G = 3.5. An exact expression is fine.</li><li>At the same GPA, how many hours give a 50% chance?</li></ol>`, hint:"At a probability of ½, the odds equal one and the log odds equal zero.", answer:`<ol class="parts"><li>η = −6 + 2 + 3.5 = −0.5. The probability is 1/(1 + e<sup>0.5</sup>), which is below ½.</li><li>Set −6 + 0.05H + 3.5 = 0. Then 0.05H = 2.5, so H = 50 hours.</li></ol>`},
+  {id:"tree-rules", title:"Build a regression tree on paper", group:"tree", ref:"8.6 · p. 362", mode:"Explain", prompt:`<p>Describe the algorithm for fitting a regression tree. Explain how it chooses the first split, how it creates further branches, and how it assigns a prediction to a leaf.</p>`, hint:"Write the within-child RSS for a candidate pair consisting of a predictor and a cutoff.", answer:`<p>Start with all training rows at the root. For each candidate pair (j, s), split by xⱼ ≤ s. Compute the mean Y separately in each child and add both children’s sums of squared deviations around their own means. Choose the pair with the smallest combined RSS. Repeat the search separately within each child until the stopping rule. Predict the leaf mean for a new point.</p><p>One can grow a large tree, consider smaller pruned subtrees and choose their size by cross-validation. The greedy search optimizes each split in sequence and can miss a globally better tree.</p>`},
+  {id:"shrink-correlated", title:"What happens with duplicate predictors?", group:"shrink", ref:"6.5 · p. 285", mode:"Derive", prompt:`<p>Consider two observations and two identical predictor columns. Let x₁₁ = x₁₂, x₂₁ = x₂₂, and suppose the response and both predictor columns are centered, so the fitted intercept is zero. Take λ &gt; 0.</p>
+    <ol class="parts"><li>Write the ridge objective and show that its slopes must be equal.</li><li>Write the lasso objective and characterize all optimal slope pairs for a given optimal fitted sum s* = β₁ + β₂. When do multiple pairs exist?</li></ol>`, hint:"Hold s = β₁ + β₂ fixed. Only the penalty changes as you move weight between the two identical features.", answer:`<p>Let xᵢ be the shared predictor and s = β₁ + β₂. Both methods have the same RSS term Σ(yᵢ − xᵢs)².</p>
+    <ol class="parts"><li>Ridge adds λ(β₁² + β₂²). For fixed s, β₁² + β₂² = [s² + (β₁ − β₂)²]/2. Equal slopes minimize the penalty.</li><li>Lasso adds λ(|β₁| + |β₂|). By the triangle inequality the smallest possible penalty at fixed s is λ|s|, achieved by all pairs with the same weak sign and sum s. For s* &gt; 0, choose any β₁ ∈ [0, s*], then β₂ = s* − β₁. For s* &lt; 0 the corresponding interval is [s*, 0]. If s* = 0, only (0, 0) is optimal.</li></ol>`},
+  {id:"bootstrap", title:"Will a row appear in the bootstrap?", group:"forest", ref:"5.2(a–d) · pp. 219–220", mode:"Derive", prompt:`<p>A bootstrap sample consists of n independent draws with replacement from the n original training rows. Focus on one specified original row.</p>
+    <ol class="parts"><li>What is the chance the first draw misses that row? What about the second draw?</li><li>What is the probability the row is absent from the entire sample?</li><li>For n = 5, find the chance the row appears at least once. Leave the result as an exact expression if you prefer.</li></ol>`, hint:"It is easier to calculate that all n draws miss the row and take the complement.", answer:`<ol class="parts"><li>Each draw misses with probability 1 − 1/n.</li><li>Sampling with replacement makes draws independent, so the probability is (1 − 1/n)<sup>n</sup>. That is also the chance the row is OOB for a given tree.</li><li>1 − (4/5)<sup>5</sup>. The power is the chance the row is out of bag.</li></ol>`},
+  {id:"interaction", title:"Read an interaction in a salary model", group:"reg", other:["data"], ref:"3.3(a) · p. 122", mode:"Explain", prompt:`<p>Starting salary is measured in thousands of dollars. The fitted regression includes GPA G, IQ Q, a college indicator D and two interactions.</p>
+    <div class="formula">ŷ = 50 + 20G + 0.07Q + 35D + 0.01GQ − 10GD</div>
+    <p>Holding GPA and IQ fixed, compare the fitted salaries for college and high school graduates. When does the model predict a higher salary for a high school graduate?</p>`, hint:"Subtract the prediction at D = 0 from the prediction at D = 1. The terms that are common to both predictions cancel.", answer:`<p>The fitted college minus high school difference is 35 − 10G thousand dollars. It is negative if G &gt; 3.5, zero at 3.5, and positive below 3.5. The interaction makes the education difference depend on GPA.</p>`},
+  {id:"knn-methods", title:"One neighborhood, two prediction tasks", group:"knn", ref:"3.2 · p. 121", mode:"Explain", prompt:`<p>Explain how KNN regression and KNN classification make predictions. Describe the steps they share and how their final predictions differ.</p>`, hint:"Both methods use the same neighborhood if the features, distance and K are the same.", answer:`<p>Compute the distance from the test point to each training row and retain the K closest rows. Regression returns the average of their numerical responses. Classification estimates each class probability by its fraction among the neighbors and usually predicts the class with the highest fraction.</p>`},
+  {id:"knn-fuel", title:"Choose K for a fuel-economy classifier", group:"knn", other:["cv"], ref:"4.14(h) · p. 194", mode:"Calculate", adjusted:true, prompt:`<p>Predict High or Low fuel economy from one scaled feature x. Use these five training observations:</p>
+    <table class="data-table"><tbody><tr><th scope="row">x</th><td>0</td><td>3</td><td>4</td><td>10</td><td>12</td></tr><tr><th scope="row">Class</th><td>Low</td><td>High</td><td>High</td><td>Low</td><td>Low</td></tr></tbody></table>
+    <p>Two validation cases have x = 1 and x = 11. Their true labels are High and Low, respectively. Predict both labels at K = 1 and K = 3. Which K has the lower validation error? The nearest cases to x = 11 are tied and have the same label.</p>`, hint:"Order by distance to each validation case. The order of tied Low cases cannot change their vote.", answer:`<p>At x = 1, the three nearest x values are 0, 3 and 4, giving Low with K = 1 and High with K = 3. At x = 11, they are 10, 12 and 4 in order up to the tie, so both rules give Low. Hence the validation errors are 1/2 for K = 1 and 0/2 for K = 3.</p>`},
+  {id:"cv-splits", title:"Compare validation results across splits", group:"cv", ref:"5.5(b–d) · p. 221", mode:"Interpret", adjusted:true, prompt:`<p>Two logistic models predict credit default. The first uses income and balance. The second also uses student status. Each number is the validation error on a different split, with both models evaluated on the same observations within each split.</p>
+    <table class="data-table"><thead><tr><th scope="col">Predictors</th><th scope="col">Split A</th><th scope="col">Split B</th><th scope="col">Split C</th></tr></thead><tbody><tr><th scope="row">Income, balance</th><td>3.0%</td><td>4.2%</td><td>3.6%</td></tr><tr><th scope="row">Income, balance, student</th><td>2.9%</td><td>4.3%</td><td>3.6%</td></tr></tbody></table>
+    <ol class="parts"><li>Explain how to calculate one table entry by the validation-set method, using a 0.5 threshold.</li><li>What do the three splits show about the error estimate? Does adding student status appear to reduce error?</li></ol>`, hint:"Compare models within each split before summarizing across splits.", answer:`<ol class="parts"><li>Split the observations, fit logistic regression on the training portion, predict probabilities for the validation portion, classify as default when p &gt; 0.5, and divide the number of mistakes by the size of the validation set.</li><li>Estimated errors vary with the split. The extra predictor helps by 0.1 percentage point in A, hurts by 0.1 in B, and ties in C. Both unweighted averages are 3.6%, so these results show no consistent gain.</li></ol>`},
+  {id:"confusion", title:"Read training and held-out confusion matrices", group:"class", other:["cv"], ref:"4.13(c–d) · p. 193", mode:"Calculate", adjusted:true, prompt:`<p>“Up” is the positive class in a weekly market-direction exercise. The first logistic fit is scored in sample. The second uses an earlier training period and is scored on a later holdout. Predictions use p &gt; 0.5.</p>
+    <table class="data-table"><thead><tr><th scope="col">Evaluation</th><th scope="col">Actual states</th><th scope="col">Predicted P(Up)</th></tr></thead><tbody><tr><th scope="row">In sample</th><td>Up, Down, Up, Down, Up, Down</td><td>.80, .20, .70, .60, .90, .30</td></tr><tr><th scope="row">Held out</th><td>Down, Up, Up, Down, Down, Up</td><td>.70, .55, .40, .30, .20, .65</td></tr></tbody></table>
+    <p>For each set, construct the confusion matrix and find the fraction of correct predictions. Describe the mistakes.</p>`, hint:"For each row of the exercise, compare every class to the score in the same position.", answer:`<table class="data-table"><thead><tr><th scope="col">Evaluation</th><th scope="col">TP</th><th scope="col">FN</th><th scope="col">FP</th><th scope="col">TN</th><th scope="col">Accuracy</th></tr></thead><tbody><tr><th scope="row">In sample</th><td>3</td><td>0</td><td>1</td><td>2</td><td>5/6</td></tr><tr><th scope="row">Held out</th><td>2</td><td>1</td><td>1</td><td>2</td><td>4/6 = 2/3</td></tr></tbody></table><p>The in-sample fit incorrectly predicts Up once. The holdout has one false Up and one missed Up. These numbers come from different fits and periods, so the difference alone cannot isolate one cause.</p>`},
+  {id:"tree-partition", title:"Draw six terminal regions", group:"tree", ref:"8.1 · p. 361", mode:"Sketch", prompt:`<p>Invent a two-dimensional partition that could be produced by recursive binary splits and has at least six terminal regions. Label the axes, cutoffs and regions, then draw a tree that generates your partition.</p>`, hint:"Start by cutting the entire plane. Each later cutoff must split a region that an earlier node created.", answer:`<p>One valid solution uses x₁ horizontally and x₂ vertically. With “yes” on the left at each node:</p>
+    <ul class="tree-list"><li><strong>x₁ ≤ 0?</strong><ul><li>Yes: <strong>x₂ ≤ 1?</strong><ul><li>Yes: R₁</li><li>No: <strong>x₁ ≤ −1?</strong> Yes → R₂. No → R₃.</li></ul></li><li>No: <strong>x₂ ≤ 0?</strong><ul><li>Yes: R₄</li><li>No: <strong>x₁ ≤ 2?</strong> Yes → R₅. No → R₆.</li></ul></li></ul></li></ul>
+    <p>On paper, draw vertical x₁ = 0 everywhere. On its left, draw horizontal x₂ = 1 and then vertical x₁ = −1 only above it. On its right, draw horizontal x₂ = 0 and then vertical x₁ = 2 only above it.</p>`},
+  {id:"forest-tuning", title:"Read a random forest tuning sweep", group:"forest", other:["cv"], ref:"8.7 · p. 363", mode:"Sketch", adjusted:true, prompt:`<p>For a Boston housing regression exercise, the table gives illustrative held-out MSE for different values of mtry and the number of trees. There are p = 12 candidate predictors in all.</p>
+    <table class="data-table"><thead><tr><th scope="col">mtry</th><th scope="col">25 trees</th><th scope="col">100 trees</th><th scope="col">500 trees</th></tr></thead><tbody><tr><th scope="row">2</th><td>19</td><td>16</td><td>16</td></tr><tr><th scope="row">6</th><td>15</td><td>12</td><td>12</td></tr><tr><th scope="row">12</th><td>17</td><td>14</td><td>14</td></tr></tbody></table>
+    <p>Sketch the curves with number of trees on the horizontal axis. Describe what changes with the number of trees and with mtry.</p>`, hint:"For a given curve, hold the feature subset size fixed as you move along the horizontal axis.", answer:`<p>All three curves fall by 3 from 25 to 100 trees and are flat from 100 to 500 in the displayed results. The mtry = 6 curve lies lowest throughout. The mtry = 12 case considers all predictors at each split, which gives bagging. The mtry = 2 curve illustrates how restricting split candidates too aggressively can hurt.</p><p>The best displayed MSE is 12 with mtry = 6 and either 100 or 500 trees. Based on these displayed values, 100 achieves the same error with fewer trees.</p>`},
+  {id:"gaps", title:"Prepare a salary response with gaps", group:"data", ref:"8.10(a) · p. 364", mode:"Calculate", adjusted:true, prompt:`<p>An illustrative set of salaries for the Hitters exercise is [100, missing, 250, 400, missing], in thousands of dollars. Remove observations whose salary is unknown and log-transform the remaining salaries. Give the retained rows and their transformed response values in exact form.</p>`, hint:"Salary is the response, and a missing response gives no observed label for supervised training.", answer:`<p>Retain rows 1, 3 and 4. The transformed responses are log(100), log(250) and log(400). Drop rows 2 and 5 because the response is missing. The course treats imputation of predictors as a separate task.</p>`},
+  {id:"lasso-single", title:"Sketch why lasso can set a slope to zero", group:"shrink", ref:"6.6 · p. 285", mode:"Sketch", prompt:`<p>Use a one-slope example with OLS estimate 1 and penalty multiplier λ = 2. Sketch these objectives against β. Which minimum is exactly zero, and why?</p>
+    <ol class="parts"><li>Ridge objective (1 − β)² + 2β².</li><li>Lasso objective (1 − β)² + 2|β|.</li></ol>`, hint:"Ridge is smooth. For lasso, simplify separately when β is positive and when it is negative.", answer:`<ol class="parts"><li>Ridge is a smooth parabola: 3β² − 2β + 1. The linear term means the curve falls to the right at zero. Its minimum is at β = 1/3.</li><li>For β ≥ 0, the lasso objective is 1 + β². For β &lt; 0, it is 1 + β² − 4β, strictly above 1. Thus the minimum is exactly β = 0. The kink permits a zero optimum even though the unpenalized estimate is positive.</li></ol>`},
+  {id:"odds", title:"Convert odds and probabilities", group:"class", ref:"4.9 · p. 191", mode:"Calculate", adjusted:true, prompt:`<ol class="parts"><li>A group of borrowers has default odds of 1 to 4. What fraction is predicted to default?</li><li>A new borrower has a default probability of 25%. What are the odds of default?</li></ol>`, hint:"Odds compare the probability of default with the probability of no default.", answer:`<ol class="parts"><li>One predicted default for every four non-defaults gives 1/5, or 20%.</li><li>25% divided by 75% is 1/3. The odds are 1 to 3.</li></ol>`},
+  {id:"dimensions", title:"How quickly do local neighborhoods empty?", group:"knn", ref:"4.4(a–d) · pp. 189–190", mode:"Calculate", adjusted:true, prompt:`<p>Predictors are uniformly distributed over the unit cube. Use a neighborhood around a test point that covers 10% of each predictor’s range. Assume the test point is far enough from every boundary for the full neighborhood to fit.</p>
+    <ol class="parts"><li>What expected fraction of observations is inside when p = 1, 2 and 100?</li><li>Explain what your result implies for KNN with many predictors.</li></ol>`, hint:"Under a uniform joint distribution, the expected fraction equals the volume of the neighborhood.", answer:`<ol class="parts"><li>The volume is (0.1)<sup>p</sup>. The expected fractions are 0.1, 0.01 and 10<sup>−100</sup>.</li><li>With fixed n, there will often be very few truly local observations. To collect K neighbors the method must reach farther, so the local-constant approximation may become less accurate.</li></ol>`},
+  {id:"boxplot", title:"Build an indicator and compare tuition", group:"viz", other:["data"], ref:"2.8(c)(iii–iv) · p. 56", mode:"Sketch", adjusted:true, prompt:`<p>In the College exercise, set Elite = Yes when more than 50% of a college’s entrants finished in the top tenth of their high school class. Four colleges report Top10perc values of 30%, 50%, 55% and 70%. Which are Elite?</p>
+    <p>Here are prepared boxplot summaries of tuition (in thousands of dollars) for an illustrative larger sample. Sketch side-by-side boxplots for public and private colleges. Then sketch another pair by Elite status. Compare the medians.</p>
+    <table class="data-table"><thead><tr><th scope="col">Group</th><th scope="col">Lower whisker</th><th scope="col">Q1</th><th scope="col">Median</th><th scope="col">Q3</th><th scope="col">Upper whisker</th></tr></thead><tbody><tr><th scope="row">Public</th><td>8</td><td>9</td><td>11</td><td>15</td><td>18</td></tr><tr><th scope="row">Private</th><td>14</td><td>17</td><td>21</td><td>23</td><td>24</td></tr><tr><th scope="row">Non-Elite</th><td>8</td><td>9</td><td>11</td><td>13</td><td>14</td></tr><tr><th scope="row">Elite</th><td>18</td><td>19</td><td>21</td><td>23</td><td>24</td></tr></tbody></table>`, hint:"The 50% case belongs to the non-Elite group. Put each box between Q1 and Q3, then mark its median.", answer:`<p>Only 55% and 70% qualify. Draw the public and private boxes from 9 to 15 and from 17 to 23, respectively. Draw the non-Elite and Elite boxes from 9 to 13 and from 19 to 23. Mark each median and extend the whiskers to the endpoints given in the table.</p><p>The medians are 11 and 21 for public and private, and 11 and 21 for non-Elite and Elite. Private and Elite groups each have a median that is 10 thousand dollars higher than the other group in their respective comparison.</p>`},
+  {id:"prune", title:"Choose a tree using validation error", group:"tree", other:["cv"], ref:"8.9(f–k) · p. 364", mode:"Interpret", adjusted:true, prompt:`<p>For a classification tree that predicts a brand of orange juice, the following paper version supplies the error rates at three tree sizes. The 8-leaf tree is the unpruned fit.</p>
+    <table class="data-table"><thead><tr><th scope="col">Leaves</th><th scope="col">CV error</th><th scope="col">Training error</th><th scope="col">Test error</th></tr></thead><tbody><tr><th scope="row">2</th><td>22%</td><td>20%</td><td>24%</td></tr><tr><th scope="row">5</th><td>17%</td><td>13%</td><td>19%</td></tr><tr><th scope="row">8</th><td>20%</td><td>9%</td><td>22%</td></tr></tbody></table>
+    <p>Sketch the cross-validated error against tree size and select a size. Compare the training and test errors of the selected and unpruned trees.</p>`, hint:"Select size using the CV column. Compare the two fits using the remaining columns after selection.", answer:`<p>Plot (2, 22%), (5, 17%), (8, 20%). Select the 5-leaf tree because it minimizes CV error. Its training error is higher than that of the unpruned tree by 4 percentage points (13% versus 9%), while its test error is lower by 3 points (19% versus 22%).</p>`},
+  {id:"vote", title:"Aggregate bootstrap tree votes", group:"forest", ref:"8.5 · p. 362 · majority-vote part", mode:"Calculate", prompt:`<p>Ten classification trees fitted to bootstrap samples assign the following probabilities to Red at the same input:</p><div class="formula">0.10, 0.15, 0.20, 0.20, 0.55, 0.60, 0.60, 0.65, 0.70, 0.75</div>
+    <p>Each tree votes Red if its probability exceeds 0.5 and Green otherwise. What class does the ensemble predict by majority vote?</p>`, hint:"Turn each probability into a class before counting.", answer:`<p>Red. Six probabilities exceed 0.5, so six trees vote Red and four vote Green.</p>`},
+  {id:"ols-line", title:"Show what point the OLS line passes through", group:"reg", ref:"3.6 · p. 123", mode:"Derive", prompt:`<p>Show that the fitted simple least squares line with an intercept always passes through (x̄, ȳ). Use the fitted intercept formula or the intercept first-order condition.</p>`, hint:"The intercept first-order condition says the fitted residuals sum to zero.", answer:`<p>Minimizing RSS over the intercept gives Σ(yᵢ − β̂₀ − β̂₁xᵢ) = 0. Divide by n to obtain ȳ − β̂₀ − β̂₁x̄ = 0. Thus β̂₀ + β̂₁x̄ = ȳ, which is the fitted value on the line at x̄.</p>`},
+  {id:"loocv-polynomial", title:"Does a different seed change LOOCV?", group:"cv", other:["reg"], ref:"5.8(a, c–e) · pp. 222–223", mode:"Interpret", adjusted:true, prompt:`<p>The book simulates 100 observations of one predictor X and generates Y = X − 2X² + ε. Holding the generated data fixed, suppose the LOOCV MSEs for OLS polynomials of degrees 1, 2, 3 and 4 are 5.30, 1.02, 1.08 and 1.14.</p>
+    <ol class="parts"><li>Give n and p for the raw predictor data. Explain how LOOCV obtains the MSE for the degree-2 model.</li><li>Would changing only the seed before running LOOCV change the MSEs?</li><li>Which degree wins? Is that consistent with the data-generating model?</li></ol>`, hint:"Ask whether there is any random choice left once the data are fixed.", answer:`<ol class="parts"><li>n = 100 and p = 1 before engineering any columns. For each i, fit an intercept, X and X² to the other 99 rows, predict row i, square its error, and average the 100 squared errors.</li><li>No. LOOCV evaluates exactly the same 100 singleton holdouts and OLS is deterministic here. Regenerating the data can change the results.</li><li>Degree 2 gives the lowest validation error. The true conditional mean is quadratic if E[ε | X] = 0, so degree 2 has the right shape. Added powers can still change the estimated errors in a finite sample.</li></ol>`},
+  {id:"lasso-cv", title:"Choose a lasso penalty by cross-validation", group:"shrink", other:["cv"], ref:"6.8(e) · p. 286", mode:"Interpret", adjusted:true, prompt:`<p>Fit the lasso using X, X², …, X¹⁰ as candidate predictors. A paper version of the exercise gives the cross-validated MSE and the nonzero fitted slopes when each candidate λ is fit to the full training data.</p>
+    <table class="data-table"><thead><tr><th scope="col">λ</th><th scope="col">CV MSE</th><th scope="col">Nonzero fitted slopes</th></tr></thead><tbody><tr><td>0.02</td><td>1.32</td><td>β₁ = 1.8, β₂ = −1.1, β₃ = 0.7, β₆ = 0.3</td></tr><tr><td>0.2</td><td>1.03</td><td>β₁ = 1.6, β₂ = −0.9, β₃ = 0.6</td></tr><tr><td>2</td><td>2.01</td><td>β₁ = 0.5</td></tr></tbody></table>
+    <p>Sketch how CV error varies with λ. Select λ by minimum CV MSE and report the resulting slopes. What do the displayed fits illustrate about sparsity?</p>`, hint:"Choose the minimum in the CV column, then read the coefficients from that row.", answer:`<p>The displayed CV MSE falls from 1.32 to 1.03, then rises to 2.01. Select λ = 0.2, with β₁ = 1.6, β₂ = −0.9 and β₃ = 0.6. The other seven slopes are zero. The count of nonzero slopes falls from four to three to one as the penalty increases in these fits.</p>`},
+  {id:"logit-algebra", title:"Recover the log odds from a logistic probability", group:"class", ref:"4.1 · p. 189", mode:"Derive", prompt:`<p>Show that p = e<sup>η</sup>/(1 + e<sup>η</sup>) and log[p/(1 − p)] = η describe the same model. Work in both directions.</p>`, hint:"Derive 1 − p explicitly, then cancel the common denominator.", answer:`<p>If p = e<sup>η</sup>/(1 + e<sup>η</sup>), then 1 − p = 1/(1 + e<sup>η</sup>). Dividing gives e<sup>η</sup> and taking logs gives η. Conversely, exponentiating the log odds equation gives p/(1 − p) = e<sup>η</sup>. Rearrange to p(1 + e<sup>η</sup>) = e<sup>η</sup>.</p>`}
+];
+
+</script>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const topicMap = new Map(topics.map(topic => [topic.id, topic]));
+const exerciseMap = new Map(exercises.map(exercise => [exercise.id, exercise]));
+const storageKey = "bse-foundations-exam-practice-v1";
+let saved = {drafts:{}, done:{}, last:"", order:[]};
+let canSave = true;
+try {
+  const stored = JSON.parse(localStorage.getItem(storageKey));
+  if (stored && typeof stored === "object") {
+    saved = {
+      drafts:stored.drafts && typeof stored.drafts === "object" ? stored.drafts : {},
+      done:stored.done && typeof stored.done === "object" ? stored.done : {},
+      last:typeof stored.last === "string" ? stored.last : "",
+      order:Array.isArray(stored.order) ? stored.order : []
+    };
+  }
+} catch {
+  canSave = false;
+}
+
+function persist() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(saved));
+    canSave = true;
+  } catch {
+    canSave = false;
+  }
+}
+
+function shuffle(items) {
+  for (let i = items.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [items[i], items[j]] = [items[j], items[i]];
+  }
+  return items;
+}
+
+const validOrder = new Set(saved.order.filter(id => exerciseMap.has(id)));
+const newIds = exercises.map(exercise => exercise.id).filter(id => !validOrder.has(id));
+saved.order = [...validOrder, ...shuffle(newIds)];
+
+function forTopic(group) {
+  return saved.order.map(id => exerciseMap.get(id))
+    .filter(exercise => group === "all" || exercise.group === group || exercise.other?.includes(group));
+}
+
+function wrapTables(parent) {
+  for (const table of parent.querySelectorAll("table")) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "table-wrap";
+    table.before(wrapper);
+    wrapper.append(table);
+    wrapper.tabIndex = 0;
+  }
+}
+
+function exerciseMeta(exercise) {
+  return `<span class="question-kind">${exercise.mode}</span><a href="#review/${exercise.group}">${topicMap.get(exercise.group).title}</a><span>ISLR ${exercise.ref}</span>${exercise.adjusted ? "<span>Paper adaptation</span>" : ""}`;
+}
+
+function updateReviewedProgress() {
+  const reviewed = exercises.filter(exercise => saved.done[exercise.id]).length;
+  $("reviewed-count").textContent = `${reviewed} of ${exercises.length} reviewed`;
+  $("reviewed-progress").max = exercises.length;
+  $("reviewed-progress").value = reviewed;
+  $("reviewed-save-note").hidden = canSave;
+}
+
+function renderAllQuestions() {
+  const list = $("all-question-list");
+  list.innerHTML = forTopic("all").map(exercise => {
+    const reviewed = Boolean(saved.done[exercise.id]);
+    return `<article class="question-card question-inner" aria-labelledby="all-title-${exercise.id}">
+      <div class="question-meta">${exerciseMeta(exercise)}</div>
+      <div class="all-question-head">
+        <h2 id="all-title-${exercise.id}">${exercise.title}</h2>
+        <label class="review-status">
+          <input type="checkbox" data-review-question="${exercise.id}" aria-label="Mark this question as reviewed" aria-describedby="all-title-${exercise.id}" ${reviewed ? "checked" : ""}>
+          <span id="all-status-${exercise.id}">${reviewed ? "Reviewed" : "Not reviewed"}</span>
+        </label>
+      </div>
+      <div class="prompt">${exercise.prompt}</div>
+      <div class="reveal"><h3>Worked solution</h3>${exercise.answer}</div>
+    </article>`;
+  }).join("");
+  wrapTables(list);
+  drawBiasChart(list.querySelector("[data-bias-chart]"));
+  updateReviewedProgress();
+}
+
+function renderReview() {
+  $("review-topics").innerHTML = topics.map(topic => {
+    const n = forTopic(topic.id).length;
+    return `<details class="review-topic" id="review-${topic.id}">
+      <summary>${topic.title}</summary>
+      <div class="review-content">
+        ${topic.cards.map(([title, body]) => `<section class="review-section"><h3>${title}</h3>${body}</section>`).join("")}
+        <div class="review-footer">
+          ${n ? `<a class="btn" href="#practice/${topic.id}">Practice this topic</a>` : "<span>No selected exercises for this topic.</span>"}
+          <small>${n} ${n === 1 ? "exercise" : "exercises"} · ${topic.ref}</small>
+        </div>
+      </div>
+    </details>`;
+  }).join("");
+  wrapTables($("review-topics"));
+  $("side-topic-list").innerHTML = topics.map(topic => `<a href="#review/${topic.id}">${topic.title}</a>`).join("");
+  for (const topic of topics) {
+    if (forTopic(topic.id).length) $("topic-filter").add(new Option(topic.title, topic.id));
+  }
+}
+
+let activeId = "";
+let activeGroup = "all";
+let currentView = "";
+let pendingFocus = null;
+
+function renderQueue(list, exercise) {
+  const selected = list.findIndex(item => item.id === exercise.id);
+  const complete = list.filter(item => saved.done[item.id]).length;
+  $("position").textContent = `Question ${selected + 1} of ${list.length}`;
+  $("progress-text").textContent = `${complete} / ${list.length}`;
+  $("progress").max = list.length;
+  $("progress").value = complete;
+  $("prev").disabled = selected === 0;
+  $("next").disabled = selected === list.length - 1;
+  $("shuffle").disabled = list.length < 2;
+  const queue = $("queue-list");
+  const queuePosition = {top:queue.scrollTop, left:queue.scrollLeft};
+  queue.innerHTML = list.map((item, i) => {
+    const status = saved.done[item.id];
+    const label = String(i + 1).padStart(2, "0");
+    return `<li><a href="#practice/${activeGroup}/${item.id}" ${item.id === exercise.id ? 'aria-current="step"' : ""}
+      aria-label="Question ${i + 1}, ${item.title}${status ? ", completed" : ""}">
+      <span class="q-index ${status ? "q-done" : ""}">${status ? "✓" : label}</span><span class="q-title">${item.title}</span>
+    </a></li>`;
+  }).join("");
+  queue.scrollTo(queuePosition);
+  const currentLink = queue.querySelector('[aria-current="step"]');
+  if (queue.scrollWidth > queue.clientWidth) {
+    queue.scrollLeft += Math.max(0, currentLink.getBoundingClientRect().right - queue.getBoundingClientRect().right);
+    queue.scrollLeft -= Math.max(0, queue.getBoundingClientRect().left - currentLink.getBoundingClientRect().left);
+  } else if (queue.scrollHeight > queue.clientHeight) {
+    queue.scrollTop += Math.max(0, currentLink.getBoundingClientRect().bottom - queue.getBoundingClientRect().bottom);
+    queue.scrollTop -= Math.max(0, queue.getBoundingClientRect().top - currentLink.getBoundingClientRect().top);
+  }
+}
+
+function showSaveState() {
+  const hasDraft = $("answer").value.trim().length > 0;
+  $("save-note").textContent = canSave ? (hasDraft ? "Draft saved in this browser." : "") : "Drafts are available while this tab stays open.";
+}
+
+function setReveal(id, visible) {
+  $(id).hidden = !visible;
+  $(id + "-btn").setAttribute("aria-expanded", String(visible));
+  $(id + "-btn").textContent = (visible ? "Hide " : "Show ") + id;
+}
+
+function showQuestion(exercise, group) {
+  const changed = exercise.id !== activeId;
+  activeId = exercise.id;
+  activeGroup = group;
+  $("topic-filter").value = group;
+  if (changed) {
+    $("question-title").textContent = exercise.title;
+    $("question-meta").innerHTML = exerciseMeta(exercise);
+    $("prompt").innerHTML = exercise.prompt;
+    $("hint").innerHTML = "<h3>Hint</h3><p></p>";
+    $("hint").querySelector("p").textContent = exercise.hint;
+    $("solution").innerHTML = "<h3>Worked solution</h3>" + exercise.answer;
+    wrapTables($("prompt"));
+    wrapTables($("solution"));
+    $("answer").value = saved.drafts[exercise.id] || "";
+    setReveal("hint", false);
+    setReveal("solution", false);
+    showSaveState();
+  }
+  const complete = Boolean(saved.done[exercise.id]);
+  $("done-btn").setAttribute("aria-pressed", String(complete));
+  $("done-btn").textContent = complete ? "✓ Completed" : "Mark complete";
+  renderQueue(forTopic(group), exercise);
+  if (group === "all") {
+    saved.last = exercise.id;
+    persist();
+    showSaveState();
+  }
+}
+
+function route() {
+  const [page, group, questionId] = location.hash.slice(1).split("/");
+  const review = page === "review";
+  const allQuestions = page === "all-questions";
+  const nextView = review || allQuestions ? page : "practice";
+  const changedView = nextView !== currentView;
+  currentView = nextView;
+  $("practice-view").hidden = review || allQuestions;
+  $("review-view").hidden = !review;
+  $("all-questions-view").hidden = !allQuestions;
+  for (const link of document.querySelectorAll(".route a")) {
+    if (link.hash === "#" + nextView) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  for (const link of $("side-topic-list").querySelectorAll("a")) {
+    if (review && link.hash === location.hash) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+  if (review) {
+    if (topicMap.has(group)) {
+      const topic = $("review-" + group);
+      topic.open = true;
+      topic.querySelector("summary").focus({preventScroll:true});
+      topic.scrollIntoView({block:"nearest"});
+    } else if (changedView) {
+      window.scrollTo(0, 0);
+      if (page) $("review-title").focus({preventScroll:true});
+    }
+    pendingFocus = null;
+    return;
+  }
+
+  if (allQuestions) {
+    if (changedView) {
+      renderAllQuestions();
+      window.scrollTo(0, 0);
+      $("all-questions-title").focus({preventScroll:true});
+    }
+    pendingFocus = null;
+    return;
+  }
+
+  const filter = topicMap.has(group) && forTopic(group).length ? group : "all";
+  const list = forTopic(filter);
+  const requested = exerciseMap.get(questionId || (group ? "" : saved.last));
+  const exercise = list.includes(requested) ? requested : list[0];
+  const changedQuestion = exercise.id !== activeId;
+  showQuestion(exercise, filter);
+  if (pendingFocus === "question" || (!changedView && changedQuestion && questionId)) {
+    $("question-title").focus();
+  } else if (changedView) {
+    window.scrollTo(0, 0);
+    if (page && !questionId) $("practice-title").focus({preventScroll:true});
+  }
+  pendingFocus = null;
+}
+
+function step(direction) {
+  const list = forTopic(activeGroup);
+  const index = list.findIndex(item => item.id === activeId);
+  const target = list[index + direction];
+  if (target) {
+    pendingFocus = "question";
+    location.hash = `practice/${activeGroup}/${target.id}`;
+  }
+}
+
+function drawBiasChart(canvas) {
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const W = canvas.width;
+  const H = canvas.height;
+  const left = 44;
+  const right = W - 225;
+  const bottom = H - 38;
+  const top = 25;
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = "14px system-ui";
+  ctx.fillStyle = "#394b40";
+  ctx.strokeStyle = "#77847b";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(left, top);
+  ctx.lineTo(left, bottom);
+  ctx.lineTo(right, bottom);
+  ctx.stroke();
+  ctx.fillText("Error", 8, 18);
+  ctx.textAlign = "center";
+  ctx.fillText("Model flexibility →", (left + right) / 2, H - 11);
+  ctx.textAlign = "left";
+  const bias = x => .84 * Math.exp(-4.6*x);
+  const variance = x => .025 + .64*x*x;
+  const noise = .135;
+  const curves = [
+    ["Test error", "#263e2d", x => bias(x) + variance(x) + noise, []],
+    ["Squared bias", "#94462d", bias, [9,4]],
+    ["Variance", "#4e5e93", variance, [3,4]],
+    ["Training error", "#814e82", x => .055 + .35 * Math.exp(-3*x), []],
+    ["Irreducible error", "#536456", () => noise, [12,4,2,4]]
+  ];
+  curves.forEach(([label, color, f, dash], i) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.8;
+    ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (let j = 0; j <= 100; j++) {
+      const x = j / 100;
+      const xp = left + x * (right - left);
+      const yp = bottom - f(x) * (bottom - top);
+      if (j) ctx.lineTo(xp, yp);
+      else ctx.moveTo(xp, yp);
+    }
+    ctx.stroke();
+    const ly = 47 + 31*i;
+    ctx.beginPath();
+    ctx.moveTo(right + 25, ly);
+    ctx.lineTo(right + 57, ly);
+    ctx.stroke();
+    ctx.fillText(label, right + 66, ly + 4);
+  });
+}
+
+renderReview();
+window.addEventListener("hashchange", route);
+$("topic-filter").addEventListener("change", event => {
+  location.hash = "practice/" + event.target.value;
+});
+$("shuffle").addEventListener("click", () => {
+  const candidates = forTopic(activeGroup);
+  if (candidates.length < 2) return;
+  const currentFirst = candidates[0].id;
+  shuffle(saved.order);
+  if (forTopic(activeGroup)[0].id === currentFirst) {
+    saved.order = saved.order.filter(id => id !== currentFirst);
+    saved.order.push(currentFirst);
+  }
+  persist();
+  const first = forTopic(activeGroup)[0];
+  const hash = `#practice/${activeGroup}/${first.id}`;
+  pendingFocus = "question";
+  if (location.hash === hash) route();
+  else location.hash = hash;
+});
+$("answer").addEventListener("input", () => {
+  saved.drafts[activeId] = $("answer").value;
+  persist();
+  showSaveState();
+});
+$("hint-btn").addEventListener("click", () => setReveal("hint", $("hint").hidden));
+$("solution-btn").addEventListener("click", () => {
+  setReveal("solution", $("solution").hidden);
+  if (!$("solution").hidden) drawBiasChart($("solution").querySelector("[data-bias-chart]"));
+});
+$("all-question-list").addEventListener("change", event => {
+  const {reviewQuestion:id} = event.target.dataset;
+  if (!exerciseMap.has(id)) return;
+  const reviewed = event.target.checked;
+  saved.done[id] = reviewed;
+  persist();
+  $("all-status-" + id).textContent = reviewed ? "Reviewed" : "Not reviewed";
+  updateReviewedProgress();
+});
+$("done-btn").addEventListener("click", () => {
+  saved.done[activeId] = !saved.done[activeId];
+  persist();
+  showQuestion(exerciseMap.get(activeId), activeGroup);
+});
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+document.querySelector(".skip").addEventListener("click", event => {
+  event.preventDefault();
+  $("main").focus();
+});
+route();
+</script>
+</body>
+</html>
